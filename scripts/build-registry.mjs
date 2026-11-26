@@ -1,0 +1,40 @@
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const output = join(root, 'dist');
+const registry = join(output, 'r');
+await mkdir(registry, { recursive: true });
+for (const path of ['assets', 'vendor', 'index.html', 'atlas.js', 'atlas.css', 'catalog.js']) {
+  await cp(join(root, path), join(output, path), { recursive: true });
+}
+const source = await readFile(join(root, 'catalog.js'), 'utf8');
+const { catalog, styles } = runInNewContext(source + '\n;({ catalog, styles })');
+const items = [];
+for (const icon of catalog) {
+  for (const style of styles) {
+    const variant = style.toLowerCase().replaceAll(' ', '-');
+    const name = icon.id + '-' + variant;
+    const meta = {
+      name, type: 'registry:file', title: icon.name + ' · ' + style,
+      description: icon.name + ' in ' + style + ' from the ' + icon.collection + ' collection.',
+      categories: [icon.collection.toLowerCase(), variant]
+    };
+    const png = await readFile(join(root, 'assets', icon.id, variant + '.png'));
+    // Registry files carry text. Embed the original PNG in a portable image file.
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256"><image width="256" height="256" xlink:href="data:image/png;base64,' + png.toString('base64') + '"/></svg>\n';
+    const target = 'public/icons/' + name + '.svg';
+    await writeFile(join(registry, name + '.json'), JSON.stringify({
+      $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...meta,
+      files: [{ type: 'registry:file', path: target, target, content: svg }]
+    }));
+    items.push(meta);
+  }
+}
+await writeFile(join(registry, 'registry.json'), JSON.stringify({
+  $schema: 'https://ui.shadcn.com/schema/registry.json', name: 'emoji-atlas',
+  homepage: 'https://3d-icons-4h3b.vercel.app', items
+}));
+console.log('Built ' + items.length + ' registry items');

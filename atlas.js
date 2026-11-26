@@ -55,8 +55,12 @@ function details(){
   const index=groupIndex;
   el('priorGroup').textContent='‹ '+groups[wrap(index-1,groups.length)];
   el('nextGroup').textContent=groups[wrap(index+1,groups.length)]+' ›';
-  el('command').textContent='gh api -H "Accept: application/vnd.github.raw+json" repos/ui-layouts/3d-icons/contents/'+asset(item,style)+' > '+filename;
-  el('cliInfo').textContent='Run in your project with GitHub CLI signed in to an account with repository access.';
+  const registry = new URL('r/', document.baseURI).href;
+  const name = item.id + '-' + slug(style);
+  el('searchCommand').textContent = 'npx shadcn@latest search "' + registry + 'registry.json" -q "' + item.id + '"';
+  el('command').textContent = 'npx shadcn@latest add "' + registry + name + '.json"';
+  el('cliInfo').textContent = 'Install public/icons/' + name + '.svg';
+
 }
 function settle(target){
   cancelAnimationFrame(frame);
@@ -126,7 +130,20 @@ function toast(s){clearTimeout(timer);el('status').textContent=s;timer=setTimeou
 el('copy').onclick=async()=>{try{const blob=fetch(el('download').href).then(r=>{if(!r.ok)throw Error();return r.blob()});
  await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('PNG copied')}catch{toast('Clipboard unavailable. Use Download PNG.')}};
 el('cli').onclick=()=>el('cliDialog').showModal();
-el('copyCommand').onclick=async()=>{try{await navigator.clipboard.writeText(el('command').textContent);el('cliDialog').close();toast('CLI command copied')}catch{const r=document.createRange();r.selectNodeContents(el('command'));getSelection().removeAllRanges();getSelection().addRange(r)}};
+for (const [button, code] of [['copyCommand', 'command'], ['copySearch', 'searchCommand']]) {
+  el(button).onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(el(code).textContent);
+      el('cliDialog').close();
+      toast('CLI command copied');
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(el(code));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+    }
+  };
+}
 function results(){const q=el('query').value.toLowerCase().trim();el('results').replaceChildren();
  for(const item of all.filter(i=>(i.name+' '+i.collection).toLowerCase().includes(q))){const b=document.createElement('button');b.textContent=item.name+' · '+item.collection;
  b.onclick=()=>{chooseGroup(0);position=items.indexOf(item);draw();details();el('searchDialog').close()};el('results').append(b)}
