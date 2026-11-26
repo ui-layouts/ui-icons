@@ -24,3 +24,9 @@ npx shadcn@latest add "https://3d-icons-4h3b.vercel.app/r/camera-clay.json"
 ```
 
 Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original transparent PNG so it works offline. The gallery download still provides the original PNG.
+
+### Black outline
+
+The gallery and shadcn registry use scalable SVGs for this style. Copy and download provide matching 256 × 256 transparent PNGs. Each outline SVG lives beside its PNG in the object's asset directory.
+
+This set combines Hugeicons rounded strokes (MIT), OpenMoji line drawings (CC BY-SA 4.0), and project-specific drawings. Adapted OpenMoji files retain their authorship and share-alike license in SVG metadata and PNG attribution. Hugeicons files include their MIT notice.

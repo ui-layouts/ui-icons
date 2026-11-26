@@ -10,6 +10,7 @@ const asset = (item,s) => 'assets/'+item.id+'/'+slug(s)+'.png';
 let groupIndex = 0;
 const showGroup = AtlasCollection.mount(el('collection'), groups, value => chooseGroup(groups.indexOf(value)));
 showGroup(groups[groupIndex]);
+const previewAsset = (item, s) => s === 'Black outline' ? 'assets/'+item.id+'/black-outline.svg' : asset(item,s);
 const sprites = Array.from({length:9}, () => {
   const b = document.createElement('button'); b.className='sprite'; b.tabIndex=-1;
   const img=new Image(); img.alt=''; img.draggable=false; b.append(img); el('orbit').append(b);
@@ -43,7 +44,7 @@ function draw(){
     b.style.left=(t*100)+'%'; b.style.top=((upper+lower)/10)+'%';
     b.style.setProperty('--size',size+'px'); b.dataset.offset=offset;
     b.setAttribute('aria-label',item.name);
-    const img=b.firstChild, url=asset(item,style); if(img.getAttribute('src')!==url)img.src=url;
+    const img=b.firstChild, url=previewAsset(item,style); if(img.getAttribute('src')!==url)img.src=url;
   });
   el('stage').querySelector('rect').setAttribute('x',mobile?'280':'370');
   el('stage').querySelector('rect').setAttribute('width',mobile?'440':'260');
@@ -51,7 +52,7 @@ function draw(){
 function details(){
   const item=active(), filename=item.id+'-'+slug(style)+'.png';
   el('title').textContent=item.name;el('download').href=asset(item,style);el('download').download=filename;
-  swatches.forEach((b,i)=>{b.firstChild.src=asset(item,styles[i]);b.setAttribute('aria-pressed',styles[i]===style);b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
+  swatches.forEach((b,i)=>{b.firstChild.src=previewAsset(item,styles[i]);b.setAttribute('aria-pressed',styles[i]===style);b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
   const index=groupIndex;
   el('priorGroup').title='Previous collection: '+groups[wrap(index-1,groups.length)];
   el('nextGroup').title='Next collection: '+groups[wrap(index+1,groups.length)];
@@ -220,3 +221,23 @@ searchBox.onfocusout = e => {
   if (!searchBox.hidden && e.relatedTarget && !searchBox.contains(e.relatedTarget)) closeSearch(false);
 };
 new ResizeObserver(draw).observe(stage);draw();details();
+
+const styleStrip = el('styles');
+function updateStyleEdges() {
+  const remaining = styleStrip.scrollWidth - styleStrip.clientWidth - styleStrip.scrollLeft;
+  styleStrip.parentElement.classList.toggle('fade-left', styleStrip.scrollLeft > 1);
+  styleStrip.parentElement.classList.toggle('fade-right', remaining > 1);
+}
+styleStrip.addEventListener('scroll', updateStyleEdges, { passive: true });
+new ResizeObserver(updateStyleEdges).observe(styleStrip);
+updateStyleEdges();
+styleStrip.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? styleStrip.clientWidth : 1;
+  const offset = Math.min(styleStrip.scrollWidth - styleStrip.clientWidth,
+    Math.max(0, styleStrip.scrollLeft + event.deltaY * unit));
+  if (offset !== styleStrip.scrollLeft) {
+    event.preventDefault();
+    styleStrip.scrollLeft = offset;
+  }
+}, { passive: false });

@@ -22,9 +22,9 @@ for (const icon of catalog) {
       description: icon.name + ' in ' + style + ' from the ' + icon.collection + ' collection.',
       categories: [icon.collection.toLowerCase(), variant]
     };
-    const png = await readFile(join(root, 'assets', icon.id, variant + '.png'));
+    const file = join(root, 'assets', icon.id, variant);
     // Registry files carry text. Embed the original PNG in a portable image file.
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256"><image width="256" height="256" xlink:href="data:image/png;base64,' + png.toString('base64') + '"/></svg>\n';
+    const svg = variant === 'black-outline' ? await readFile(file + '.svg', 'utf8') : '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256"><image width="256" height="256" xlink:href="data:image/png;base64,' + (await readFile(file + '.png')).toString('base64') + '"/></svg>\n';
     const target = 'public/icons/' + name + '.svg';
     await writeFile(join(registry, name + '.json'), JSON.stringify({
       $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...meta,
