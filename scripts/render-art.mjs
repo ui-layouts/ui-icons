@@ -11,9 +11,9 @@ const authors = new Map(emojiData.map(icon => [icon.hexcode, icon.openmoji_autho
 const xml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const styleslug = name => name.toLowerCase().replaceAll(' ', '-');
 
-function svgFrame(source, flag, credit) {
+function svgFrame(source, flag, credit, padded = false) {
   const square = /id="flag-icons-(ch|va)"/.test(source);
-  const frame = square ? 'x="45" y="45" width="166" height="166"' : flag ? 'x="18" y="45" width="220" height="166"' : 'x="0" y="0" width="256" height="256"';
+  const frame = square ? 'x="45" y="45" width="166" height="166"' : flag ? 'x="18" y="45" width="220" height="166"' : padded ? 'x="12" y="12" width="232" height="232" overflow="visible"' : 'x="0" y="0" width="256" height="256"';
   const nested = source.replace(/^[\s\S]*?<svg\b/, '<svg ' + frame);
   const border = square ? '<rect x="45" y="45" width="166" height="166" fill="none" stroke="#303743" stroke-opacity=".28"/>' : flag && !source.includes('flag-icons-np') ? '<rect x="18" y="45.5" width="220" height="165" fill="none" stroke="#303743" stroke-opacity=".28" stroke-width="1.5"/>' : '';
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>' + xml(credit) + '</metadata>' + nested + border + '</svg>';
@@ -105,6 +105,18 @@ function straightPixels(svg) {
   return rgba;
 }
 
+function touchesMargin(pixels) {
+  const margin = 5;
+  for (let row = 0; row < margin; row++) {
+    for (let col = 0; col < size; col++) {
+      const far = size - 1 - row;
+      if (pixels[row*stride + col*4 + 3] > 24 || pixels[far*stride + col*4 + 3] > 24 ||
+          pixels[col*stride + row*4 + 3] > 24 || pixels[col*stride + far*4 + 3] > 24) return true;
+    }
+  }
+  return false;
+}
+
 export async function renderArt(root, output, icon, styles) {
   const [kind,key]=icon.art.split(':');
   let source, outline, credit;
@@ -128,7 +140,10 @@ export async function renderArt(root, output, icon, styles) {
     credit='flag-icons, https://github.com/lipis/flag-icons. Adapted framing and material treatments. '+flagLicense;
   } else throw new Error('Unknown artwork source '+icon.art);
   const base=svgFrame(source,kind==='flag',credit);
-  const raw=straightPixels(base);
+  let raw=straightPixels(base);
+  // Some source drawings extend to the outermost pixels of their nominal viewBox.
+  const padded = kind === 'emoji' && touchesMargin(raw);
+  if (padded) raw = straightPixels(svgFrame(source, false, credit, true));
   const folder=join(output,'assets',icon.id);
   await mkdir(folder,{recursive:true});
   for(const style of styles){
@@ -136,9 +151,9 @@ export async function renderArt(root, output, icon, styles) {
     let pixels;
     if(style==='Black outline'){
       const file = icon.id + '.svg';
-      const svg = detailedOutlines.has(file)
+      const svg = !padded && detailedOutlines.has(file)
         ? await readFile(new URL(file, outlineDirectory), 'utf8')
-        : svgFrame(outline, false, credit);
+        : svgFrame(outline, false, credit, padded);
       await writeFile(path+'.svg',svg);
       pixels=straightPixels(svg);
     } else pixels=renderMaterial(raw,style);
