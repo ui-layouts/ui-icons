@@ -53,8 +53,8 @@ function details(){
   el('title').textContent=item.name;el('download').href=asset(item,style);el('download').download=filename;
   swatches.forEach((b,i)=>{b.firstChild.src=asset(item,styles[i]);b.setAttribute('aria-pressed',styles[i]===style);b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
   const index=groupIndex;
-  el('priorGroup').textContent='‹ '+groups[wrap(index-1,groups.length)];
-  el('nextGroup').textContent=groups[wrap(index+1,groups.length)]+' ›';
+  el('priorGroup').title='Previous collection: '+groups[wrap(index-1,groups.length)];
+  el('nextGroup').title='Next collection: '+groups[wrap(index+1,groups.length)];
   const registry = new URL('r/', document.baseURI).href;
   const name = item.id + '-' + slug(style);
   el('searchCommand').textContent = 'npx shadcn@latest search "' + registry + 'registry.json" -q "' + item.id + '"';
@@ -144,9 +144,79 @@ for (const [button, code] of [['copyCommand', 'command'], ['copySearch', 'search
     }
   };
 }
-function results(){const q=el('query').value.toLowerCase().trim();el('results').replaceChildren();
- for(const item of all.filter(i=>(i.name+' '+i.collection).toLowerCase().includes(q))){const b=document.createElement('button');b.textContent=item.name+' · '+item.collection;
- b.onclick=()=>{chooseGroup(0);position=items.indexOf(item);draw();details();el('searchDialog').close()};el('results').append(b)}
- if(!el('results').childElementCount)el('results').textContent='No matching icons.'}
-el('find').onclick=()=>{el('query').value='';results();el('searchDialog').showModal();el('query').focus()};el('query').oninput=results;
+const query = el('query');
+const searchBox = el('inlineSearch');
+let matches = [], highlighted = -1;
+
+function closeSearch(restoreFocus = true) {
+  searchBox.hidden = true;
+  el('actions').hidden = false;
+  query.setAttribute('aria-expanded', 'false');
+  query.removeAttribute('aria-activedescendant');
+  if (restoreFocus) el('find').focus();
+}
+function pickMatch(item) {
+  chooseGroup(0);
+  position = items.indexOf(item);
+  draw();
+  details();
+  closeSearch();
+}
+function highlight(index) {
+  highlighted = index;
+  Array.from(el('results').children).forEach((row, i) => {
+    row.setAttribute('aria-selected', String(i === index));
+    if (i === index) {
+      query.setAttribute('aria-activedescendant', row.id);
+      row.scrollIntoView({block:'nearest'});
+    }
+  });
+}
+function suggestions() {
+  const term = query.value.trim().toLowerCase();
+  matches = all.filter(item => (item.name+' '+item.collection).toLowerCase().includes(term));
+  highlighted = -1;
+  query.removeAttribute('aria-activedescendant');
+  el('empty').hidden = matches.length > 0;
+  el('results').replaceChildren(...matches.map((item,i) => {
+    const row = document.createElement('div');
+    row.id = 'match-' + i;
+    row.setAttribute('role','option');
+    row.setAttribute('aria-selected','false');
+    const name = document.createElement('span'), category = document.createElement('small');
+    name.textContent = item.name;
+    category.textContent = item.collection;
+    row.append(name, category);
+    row.onmousedown = e => e.preventDefault();
+    row.onclick = () => pickMatch(item);
+    return row;
+  }));
+  el('results').scrollTop = 0;
+}
+el('find').onclick = () => {
+  el('actions').hidden = true;
+  searchBox.hidden = false;
+  query.value = '';
+  suggestions();
+  query.setAttribute('aria-expanded','true');
+  query.focus();
+};
+el('dismiss').onclick = () => closeSearch();
+query.oninput = suggestions;
+query.onkeydown = e => {
+  if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+  if (!matches.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    highlight(highlighted < 0 ? (e.key === 'ArrowDown' ? 0 : matches.length-1) :
+      wrap(highlighted + (e.key === 'ArrowDown' ? 1 : -1),matches.length));
+  }
+  if (e.key === 'Enter') { e.preventDefault(); pickMatch(matches[Math.max(0,highlighted)]); }
+};
+document.addEventListener('pointerdown', e => {
+  if (!searchBox.hidden && !searchBox.contains(e.target)) closeSearch(false);
+});
+searchBox.onfocusout = e => {
+  if (!searchBox.hidden && e.relatedTarget && !searchBox.contains(e.relatedTarget)) closeSearch(false);
+};
 new ResizeObserver(draw).observe(stage);draw();details();
