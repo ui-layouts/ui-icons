@@ -175,12 +175,16 @@ function highlight(index) {
   });
 }
 const searchable = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const countryAliases = { US:'USA America United States of America', GB:'UK Britain Great Britain', AE:'UAE', KR:'Republic of Korea', KP:'DPRK', TR:'Turkey Türkiye', CI:"Ivory Coast Côte d’Ivoire", CZ:'Czech Republic Czechia', VA:'Vatican City Holy See', MM:'Burma Myanmar' };
-const searchText = new Map(all.map(item=>[item,searchable([item.name,item.collection,...item.categories,item.region,countryAliases[item.region]].filter(Boolean).join(' '))]));
+const countryAliases = { PS:'Palestine', TL:'East Timor', MO:'Macau', SZ:'Swaziland', CD:'DR Congo DRC', CG:'Congo Republic', US:'USA America United States of America', GB:'UK Britain Great Britain', AE:'UAE', KR:'Republic of Korea', KP:'DPRK', TR:'Turkey Türkiye', CI:"Ivory Coast Côte d’Ivoire", CZ:'Czech Republic Czechia', VA:'Vatican City Holy See', MM:'Burma Myanmar' };
+const searchText = new Map(all.map(item=>[item,searchable([item.name,item.collection,...item.categories,item.region,item.alpha3,...(item.countryNames || []),countryAliases[item.region]].filter(Boolean).join(' '))]));
 function suggestions() {
   const term = searchable(query.value.trim());
   matches = all.filter(item => searchText.get(item).includes(term));
-  const exactRegion = term.length === 2 ? all.find(item => item.region?.toLowerCase() === term) : null;
+  const alternateCode = {uk:'gb'};
+  const code = alternateCode[term] || term;
+  const exactRegion = /^[a-z]{2,3}$/.test(code)
+    ? all.find(item => item.region?.toLowerCase() === code || item.alpha3?.toLowerCase() === code)
+    : null;
   if (exactRegion) matches = [exactRegion, ...matches.filter(item => item !== exactRegion)];
   highlighted = -1;
   query.removeAttribute('aria-activedescendant');
