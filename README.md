@@ -1,6 +1,6 @@
 # Emoji Atlas
 
-825 subjects across 26 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the PNG, copy it, or copy its shadcn CLI search or install command.
+816 subjects across 25 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the PNG, copy it, or copy its shadcn CLI search or install command.
 
 ## Run locally
 
@@ -8,7 +8,7 @@ With Node.js 22 or newer, run `npm ci`, then `npm run build`, then `python -m ht
 
 ## Files
 
-The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm install` and `npm run build` from `components/`. Deploy the generated `dist/` directory to any static HTTPS host. The deployed PNGs are in `dist/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build renders the additional subjects from pinned vector sources and the original portraits in `art/portraits/`. The object and style index is in `catalog.js`.
+The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm install` and `npm run build` from `components/`. Deploy the generated `dist/` directory to any static HTTPS host. The deployed PNGs are in `dist/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build renders the additional subjects from pinned vector sources. The object and style index is in `catalog.js`.
 
 The original collection’s clay icons come from its illustrated sheets. Liquid glass, risograph, cut paper, and blueprint use the camera studies as visual references. Anime uses hand-painted colors and cel shading.
 
@@ -27,10 +27,10 @@ Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original tra
 
 ### Expanded collections
 
-Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The new historical portraits are original Emoji Atlas illustrations. The nine material treatments are rendered at build time for the expanded collection.
+Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The nine material treatments are rendered at build time for the expanded collection.
 
 ### Black outline
 
 The gallery and shadcn registry use scalable SVGs for this style. Select Black outline to download the editable SVG or the matching transparent 256 × 256 PNG. Download the [complete SVG collection](https://3d-icons-4h3b.vercel.app/black-outline-svg.zip) as one ZIP. Copy PNG remains available. The gallery and CLI registry use the same SVG. Each exported SVG lives beside its PNG in the built object directory.
 
-The original collection uses path drawings derived from the colored icon references. Expanded emoji use OpenMoji’s vector linework with additional paths for visible color boundaries where needed. Flags and portraits include interior details as SVG paths. The additional detailed drawings live in `art/outlines/`. Adapted third-party artwork retains its source and license in the exported files.
+The original collection uses path drawings derived from the colored icon references. Expanded emoji use OpenMoji’s vector linework with additional paths for visible color boundaries where needed. Flags include interior details as SVG paths. The additional detailed drawings live in `art/outlines/`. Adapted third-party artwork retains its source and license in the exported files.

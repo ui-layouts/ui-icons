@@ -1,4 +1,4 @@
-const categories = ["Everyday Life", "Events", "Animals", "Sports", "Countries", "Professions", "Hobbies", "Nature & Outdoors", "Nature & Plants", "Places & Structures", "Technology & Media", "Vehicles & Transport", "Entertainment & Leisure", "Food & Drink", "Work & Industry", "Space & Science", "Interface & Symbols", "Health & Wellness", "Fashion & Style", "History & Culture", "Fantasy & Imagination", "Flags", "Historical Figures", "Smileys & Emotions", "People & Body", "Objects"];
+const categories = ["Everyday Life", "Events", "Animals", "Sports", "Countries", "Professions", "Hobbies", "Nature & Outdoors", "Nature & Plants", "Places & Structures", "Technology & Media", "Vehicles & Transport", "Entertainment & Leisure", "Food & Drink", "Work & Industry", "Space & Science", "Interface & Symbols", "Health & Wellness", "Fashion & Style", "History & Culture", "Fantasy & Imagination", "Flags", "Smileys & Emotions", "People & Body", "Objects"];
 const catalog = [
   {"id":"camera","name":"Camera","collection":"Creative","categories":["Hobbies","Technology & Media"]},
   {"id":"paint-palette","name":"Paint palette","collection":"Creative","categories":["Hobbies"]},
@@ -178,7 +178,6 @@ const catalog = [
   {"id":"heart-pulse","name":"Heart pulse","collection":"Health & Wellness","categories":["Health & Wellness"]},
   {"id":"magic-wand","name":"Magic wand","collection":"Fantasy & Imagination","categories":["Fantasy & Imagination"]},
   {"id":"grinning-face","name":"Grinning face","collection":"Smileys & Emotions","categories":["Smileys & Emotions"]},
-  {"id":"cleopatra-vii","name":"Cleopatra VII","collection":"Historical Figures","categories":["Historical Figures","History & Culture"]},
   {"id":"cursor-arrow","name":"Cursor arrow","collection":"Interface & Symbols","categories":["Interface & Symbols"]},
   {"id":"peace-sign","name":"Peace sign","collection":"People & Body","categories":["People & Body"]},
   {"id":"soccer-ball","name":"Soccer ball","collection":"Sports","categories":["Sports"],"art":"emoji:26BD"},
@@ -816,14 +815,6 @@ const catalog = [
   {"id":"white-flag","name":"White flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F3"},
   {"id":"rainbow-flag","name":"Rainbow flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F3-FE0F-200D-1F308"},
   {"id":"transgender-flag","name":"Transgender flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F3-FE0F-200D-26A7-FE0F"},
-  {"id":"pirate-flag","name":"Pirate flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F4-200D-2620-FE0F"},
-  {"id":"abraham-lincoln","name":"Abraham Lincoln","collection":"Historical Figures","categories":["Historical Figures","History & Culture"],"art":"portrait:abraham-lincoln"},
-  {"id":"albert-einstein","name":"Albert Einstein","collection":"Historical Figures","categories":["Historical Figures","History & Culture"],"art":"portrait:albert-einstein"},
-  {"id":"frida-kahlo","name":"Frida Kahlo","collection":"Historical Figures","categories":["Historical Figures","History & Culture"],"art":"portrait:frida-kahlo"},
-  {"id":"nefertiti","name":"Nefertiti","collection":"Historical Figures","categories":["Historical Figures","History & Culture"],"art":"portrait:nefertiti"},
-  {"id":"william-shakespeare","name":"William Shakespeare","collection":"Historical Figures","categories":["Historical Figures","History & Culture"],"art":"portrait:william-shakespeare"},
-  {"id":"harriet-tubman","name":"Harriet Tubman","collection":"Historical Figures","categories":["Historical Figures","History & Culture"],"art":"portrait:harriet-tubman"},
-  {"id":"ada-lovelace","name":"Ada Lovelace","collection":"Historical Figures","categories":["Historical Figures","History & Culture"],"art":"portrait:ada-lovelace"},
-  {"id":"frederick-douglass","name":"Frederick Douglass","collection":"Historical Figures","categories":["Historical Figures","History & Culture"],"art":"portrait:frederick-douglass"}
+  {"id":"pirate-flag","name":"Pirate flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F4-200D-2620-FE0F"}
 ];
 const styles = ["Clay", "Liquid glass", "Anime", "Risograph", "Cut paper", "Pixel art", "Black outline", "Embroidery", "Blueprint"];

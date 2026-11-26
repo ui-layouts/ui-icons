@@ -126,9 +126,6 @@ export async function renderArt(root, output, icon, styles) {
       source=source.replace(/<marker[\s\S]*?<\/marker>\s*<path[^>]*marker-mid[^>]*\/>/,stars.join(''));
     }
     credit='flag-icons, https://github.com/lipis/flag-icons. Adapted framing and material treatments. '+flagLicense;
-  } else if(kind==='portrait'){
-    source=await readFile(join(root,'art/portraits',key+'.svg'),'utf8');
-    credit='Emoji Atlas original vector portrait of '+icon.name+'.';
   } else throw new Error('Unknown artwork source '+icon.art);
   const base=svgFrame(source,kind==='flag',credit);
   const raw=straightPixels(base);
