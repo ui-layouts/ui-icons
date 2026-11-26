@@ -1,6 +1,6 @@
 # Emoji Atlas
 
-173 objects in 15 collections, each available in nine styles as a separate transparent 256 × 256 PNG. Browse the collection, select a style, and click an icon to copy its PNG. The arrow on each tile downloads the file.
+173 objects in 15 collections, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the PNG, copy it, or copy its GitHub CLI command. The CLI uses the authenticated GitHub account’s repository access.
 
 ## Run locally
 
