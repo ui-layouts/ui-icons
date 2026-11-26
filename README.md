@@ -10,4 +10,6 @@ From the project directory, run `python -m http.server 8000` and open http://loc
 
 The gallery uses plain HTML, CSS and JavaScript with no dependencies or build step. Deploy this directory to any static HTTPS host. Individual icons are in `assets/<object>/<style>.png`. The object and style index is in `catalog.js`.
 
-The clay assets are extracted from the original collection sheets. The camera includes the eight original style previews. Other styles are raster interpretations derived from each clay asset.
+The clay icons come from the original collection sheets. Liquid glass, risograph, cut paper, and blueprint use the camera studies as visual references. Anime uses hand-painted colors and cel shading.
+
+![Camera, headphones, pencil and fountain pen in risograph, cut paper, liquid glass, blueprint and anime](preview/styles.jpg)
