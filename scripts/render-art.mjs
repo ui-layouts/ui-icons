@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { Resvg } from '@resvg/resvg-js';
@@ -19,11 +19,8 @@ function svgFrame(source, flag, credit) {
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>' + xml(credit) + '</metadata>' + nested + border + '</svg>';
 }
 
-// Detect interior color boundaries as well as the silhouette, so stripes and emblems survive in outline.
-function contour(source) {
-  const filter = '<defs><filter id="atlas-edge" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .28 .4 .22 .1 0" result="tone"/><feMorphology in="tone" operator="dilate" radius="1.3" result="high"/><feMorphology in="tone" operator="erode" radius="1.3" result="low"/><feComposite in="high" in2="low" operator="arithmetic" k2="4" k3="-4" result="edges"/><feFlood flood-color="#25272d"/><feComposite in2="edges" operator="in"/></filter></defs>';
-  return source.replace('</metadata>', '</metadata>'+filter+'<g filter="url(#atlas-edge)">').replace(/<\/svg>$/, '</g></svg>');
-}
+const outlineDirectory = new URL('../art/outlines/', import.meta.url);
+const detailedOutlines = new Set(await readdir(outlineDirectory));
 
 function chunk(type, bytes) {
   const data = Buffer.concat([Buffer.from(type), bytes]);
@@ -141,7 +138,10 @@ export async function renderArt(root, output, icon, styles) {
     const path=join(folder,styleslug(style));
     let pixels;
     if(style==='Black outline'){
-      const svg=outline?svgFrame(outline,false,credit):contour(base);
+      const file = icon.id + '.svg';
+      const svg = detailedOutlines.has(file)
+        ? await readFile(new URL(file, outlineDirectory), 'utf8')
+        : svgFrame(outline, false, credit);
       await writeFile(path+'.svg',svg);
       pixels=straightPixels(svg);
     } else pixels=renderMaterial(raw,style);

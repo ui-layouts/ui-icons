@@ -30,3 +30,6 @@
 @media(max-width:650px){.style-window{width:calc(44vw - 2px)}}
 @media(max-height:550px){.style-window{margin-top:3px}}
 @media(prefers-reduced-motion:reduce){.style-window::before,.style-window::after{transition:none}}
+
+.actions [hidden]{display:none}
+#downloadSvg{font-size:11px;font-weight:650;letter-spacing:.02em}

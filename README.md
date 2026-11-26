@@ -31,6 +31,6 @@ Flags include all 249 ISO 3166-1 countries and territories, plus additional geog
 
 ### Black outline
 
-The gallery and shadcn registry use scalable SVGs for this style. Copy and download provide matching 256 × 256 transparent PNGs. Each outline SVG lives beside its PNG in the object's asset directory.
+The gallery and shadcn registry use scalable SVGs for this style. Select Black outline to download the editable SVG or the matching transparent 256 × 256 PNG. Download the [complete SVG collection](https://3d-icons-4h3b.vercel.app/black-outline-svg.zip) as one ZIP. Copy PNG remains available. The gallery and CLI registry use the same SVG. Each exported SVG lives beside its PNG in the built object directory.
 
-This set combines Hugeicons rounded strokes (MIT), OpenMoji line drawings (CC BY-SA 4.0), and project-specific drawings. Adapted OpenMoji files retain their authorship and share-alike license in SVG metadata and PNG attribution. Hugeicons files include their MIT notice.
+The original collection uses path drawings derived from the colored icon references. Expanded emoji use OpenMoji’s vector linework with additional paths for visible color boundaries where needed. Flags and portraits include interior details as SVG paths. The additional detailed drawings live in `art/outlines/`. Adapted third-party artwork retains its source and license in the exported files.

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>flag-icons, https://github.com/lipis/flag-icons. Adapted framing and material treatments. The MIT License (MIT)
+
+Copyright (c) 2013 Panayiotis Lipiridis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</metadata><path fill="none" stroke="#202124" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.0 127.5Q44.5 127.5 45.0 126.8Q45.5 126.0 45.8 121.8Q46.0 117.5 47.2 113.0Q48.5 108.5 50.8 103.8Q53.0 99.0 54.8 97.0Q56.5 95.0 56.5 94.5Q56.5 94.0 57.5 93.2Q58.5 92.5 58.5 92.0Q58.5 91.5 63.5 87.0Q68.5 82.5 73.5 79.8Q78.5 77.0 84.2 75.2Q90.0 73.5 94.5 73.0Q99.0 72.5 104.8 73.0Q110.5 73.5 115.0 74.8Q119.5 76.0 124.2 78.2Q129.0 80.5 131.0 82.2Q133.0 84.0 133.5 84.0Q134.0 84.0 134.8 85.0Q135.5 86.0 136.0 86.0Q136.5 86.0 139.2 88.8Q142.0 91.5 142.0 92.0Q142.0 92.5 143.0 93.2Q144.0 94.0 144.0 94.5Q144.0 95.0 145.8 97.0Q147.5 99.0 149.8 103.8Q152.0 108.5 153.5 114.5Q155.0 120.5 154.8 124.0L154.5 127.5L100.2 127.5L46.0 127.5 M45.0 128.5Q46.0 138.0 47.2 142.5Q48.5 147.0 50.8 151.8Q53.0 156.5 54.8 158.5Q56.5 160.5 56.5 161.0Q56.5 161.5 57.5 162.2Q58.5 163.0 58.5 163.5Q58.5 164.0 61.2 166.8Q64.0 169.5 64.5 169.5Q65.0 169.5 65.8 170.5Q66.5 171.5 67.0 171.5Q67.5 171.5 69.5 173.2Q71.5 175.0 76.2 177.2Q81.0 179.5 87.0 181.0Q93.0 182.5 100.2 182.5Q107.5 182.5 112.0 181.5Q116.5 180.5 122.8 177.8Q129.0 175.0 131.0 173.2Q133.0 171.5 133.5 171.5Q134.0 171.5 134.8 170.5Q135.5 169.5 136.0 169.5Q136.5 169.5 141.0 164.5Q145.5 159.5 148.2 154.5Q151.0 149.5 152.8 143.8Q154.5 138.0 154.8 133.2L155.0 128.5 M156.0 127.5L236.5 127.5"/><path fill="none" stroke="#202124" stroke-linejoin="round" stroke-width="2.3" d="M127.8 45.5L18.0 45.5L18.0 127.8L18.0 210.0L127.8 210.0L237.5 210.0L237.5 127.8L237.5 45.5L127.8 45.5Z"/></svg>

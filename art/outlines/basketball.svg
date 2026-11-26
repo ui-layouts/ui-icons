@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>OpenMoji (Vanessa Boutzikoudi), https://openmoji.org/, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Adapted framing and material treatments.</metadata><svg x="0" y="0" width="256" height="256" id="emoji" viewBox="0 0 72 72" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <g id="line">
+    <line x1="7" x2="65" y1="36" y2="36" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="36" x2="36" y1="7" y2="65" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M55.2,57.7c-5.6-5.6-9-13.2-9-21.8c0-8.5,3.4-16.2,9-21.8"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M16.9,14.2c5.6,5.6,9,13.3,9,21.8s-3.4,16.2-9,21.8"/>
+    <circle cx="36" cy="36" r="29" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+  </g>
+</svg>
+<path fill="none" stroke="#202124" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M73.5 207.5Q84.0 210.5 88.8 211.2Q93.5 212.0 100.8 212.2Q108.0 212.5 114.5 211.8L121.0 211.0 M134.5 208.0Q146.0 204.0 151.0 201.5Q156.0 199.0 156.2 198.5Q156.5 198.0 157.5 197.8Q158.5 197.5 158.8 197.0Q159.0 196.5 162.5 194.5Q166.0 192.5 166.8 191.5Q167.5 190.5 168.0 190.5Q168.5 190.5 170.8 188.5L173.0 186.5 M183.0 176.0Q189.0 169.0 189.0 168.5Q189.0 168.0 191.0 165.5Q193.0 163.0 193.5 161.5Q194.0 160.0 194.5 159.8Q195.0 159.5 198.0 153.0Q201.0 146.5 202.8 140.5L204.5 134.5 M195.5 60.5Q201.0 72.0 203.8 82.0Q206.5 92.0 207.0 95.8Q207.5 99.5 207.2 110.2L207.0 121.0"/></svg>

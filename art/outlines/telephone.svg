@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>OpenMoji (Kai Wanschura), https://openmoji.org/, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Adapted framing and material treatments.</metadata><svg x="0" y="0" width="256" height="256" id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="line">
+    <circle cx="30" cy="35" r="2"/>
+    <circle cx="30" cy="41" r="2"/>
+    <circle cx="30" cy="47" r="2"/>
+    <circle cx="36" cy="35" r="2"/>
+    <circle cx="36" cy="41" r="2"/>
+    <circle cx="36" cy="47" r="2"/>
+    <circle cx="42" cy="35" r="2"/>
+    <circle cx="42" cy="41" r="2"/>
+    <circle cx="42" cy="47" r="2"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m26,24v5s-3.5.5-7,4-4,9.9999-4,9.9999v13.0003l3-.0002h39v-12.8748s-.5-6.6252-4-10.1252-7-4-7-4v-5h-3l-1.0003,3h-12.1864l-.8133-3h-3Z"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m61.9839,16.4519c-8-6-44-6-52,0,0,0-4,4-2,10h13v-5c6-4,24-4,30,0v5h13c2-6-2-10-2-10Z"/>
+  </g>
+</svg>
+<path fill="none" stroke="#202124" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M34.0 75.0L67.5 74.5 M98.0 106.5Q141.5 106.5 144.8 108.0Q148.0 109.5 148.2 110.0Q148.5 110.5 150.5 111.5Q152.5 112.5 153.2 113.5Q154.0 114.5 154.5 114.5Q155.0 114.5 160.8 120.8Q166.5 127.0 168.5 130.8Q170.5 134.5 171.0 134.8Q171.5 135.0 174.2 141.2Q177.0 147.5 178.8 153.5Q180.5 159.5 181.5 164.8Q182.5 170.0 183.2 181.0L184.0 192.0 M188.0 75.0L221.0 74.5"/></svg>

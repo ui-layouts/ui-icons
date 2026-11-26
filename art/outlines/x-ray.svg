@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>OpenMoji (Tim Loose), https://openmoji.org/, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Adapted framing and material treatments.</metadata><svg x="0" y="0" width="256" height="256" id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="line">
+    <path d="M15,12.9583c0,1.1046-.8954,2-2,2s-2-.8954-2-2,.8954-2,2-2c1.1044,.0004,1.9996,.8956,2,2"/>
+    <path d="M61,12.9583c0,1.1046-.8954,2-2,2s-2-.8954-2-2,.8954-2,2-2c1.1044,.0004,1.9996,.8956,2,2"/>
+    <path d="M15,59c0,1.1046-.8954,2-2,2s-2-.8954-2-2,.8954-2,2-2c1.1044,.0004,1.9996,.8956,2,2"/>
+    <path d="M61,59c0,1.1046-.8954,2-2,2s-2-.8954-2-2,.8954-2,2-2c1.1044,.0004,1.9996,.8956,2,2"/>
+    <rect x="11" y="11" rx="1.9231" ry="1.9231" width="50" height="50" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="2"/>
+    <g>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M30.4958,23.3652c-.9382-1.4974-2.0411-2.1902-4.8109-2.1902-1.6937,0-9.7449,0-9.7449,0"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M55.94,21.1751h-10.145c-2.7698,0-3.8727,.6927-4.8109,2.1902"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M41.2281,31.9346s11.7865,.3478,10.0626-3.8191"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M40.7778,27.5085s6.4699,.1909,5.5236-2.0964"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M40.7232,35.6496s14.2699,2.3051,12.633-3.0287"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M40.4498,38.9493s13.2217,6.8954,13.3105-.324"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M39.6847,41.6875s16.3389,14.4467,13.355,3.3463"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M39.6847,41.6875s9.8151,23.2474,12.3186,10.486"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M30.2895,31.9346s-11.7865,.3478-10.0626-3.8191"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M30.7397,27.5085s-6.4699,.1909-5.5236-2.0964"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M30.7944,35.8033s-14.2699,2.3051-12.633-3.0287"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M31.0677,38.9493s-13.2217,6.8954-13.3105-.324"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M31.8328,41.6875s-16.3389,14.4467-13.355,3.3463"/>
+      <path fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M31.8328,41.6875s-9.8151,23.2474-12.3186,10.486"/>
+      <polygon fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="36.5393 24.8263 35.8153 43.9888 34.9406 24.8263 36.5393 24.8263"/>
+    </g>
+  </g>
+</svg>
+<path fill="none" stroke="#202124" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M46.0 79.5Q46.5 77.5 48.0 75.5L49.5 73.5 M46.0 178.5Q50.5 189.0 51.0 189.2Q51.5 189.5 53.0 192.2Q54.5 195.0 55.2 195.5Q56.0 196.0 56.0 196.5Q56.0 197.0 60.2 201.2Q64.5 205.5 67.8 207.5L71.0 209.5 M53.0 81.0Q49.0 90.0 48.0 95.5Q47.0 101.0 46.5 110.2Q46.0 119.5 46.0 129.0Q46.0 138.5 46.5 145.8Q47.0 153.0 47.8 158.0Q48.5 163.0 51.0 171.0Q53.5 179.0 56.8 184.8Q60.0 190.5 62.8 193.5L65.5 196.5 M53.5 69.0Q60.0 64.0 65.0 61.8Q70.0 59.5 74.5 58.5Q79.0 57.5 84.0 57.5Q89.0 57.5 92.5 60.0Q96.0 62.5 102.5 66.0Q109.0 69.5 114.8 71.2Q120.5 73.0 126.0 73.2Q131.5 73.5 134.5 73.0Q137.5 72.5 142.5 70.8Q147.5 69.0 154.0 65.5Q160.5 62.0 163.5 59.8Q166.5 57.5 171.5 57.5Q176.5 57.5 181.8 58.8Q187.0 60.0 192.5 62.8Q198.0 65.5 202.0 69.2Q206.0 73.0 206.0 73.5Q206.0 74.0 207.2 75.2Q208.5 76.5 209.0 78.0L209.5 79.5 M68.0 68.0Q73.0 66.0 76.8 65.2Q80.5 64.5 83.8 64.5Q87.0 64.5 88.0 65.5Q89.0 66.5 90.8 67.2L92.5 68.0 M72.5 160.0L74.5 166.5 M78.5 98.5L83.0 96.0 M78.5 206.0L88.5 209.5 M81.5 178.5Q85.0 181.5 86.0 181.8L87.0 182.0 M113.5 78.5Q122.5 80.5 127.8 80.5Q133.0 80.5 136.2 79.8L139.5 79.0 M163.5 68.0Q169.0 64.5 173.8 64.8Q178.5 65.0 183.2 66.5L188.0 68.0 M167.0 182.5Q169.5 182.0 171.5 180.5L173.5 179.0 M167.0 209.5Q170.0 209.0 174.0 207.2L178.0 205.5 M184.5 209.5Q190.5 206.0 195.2 201.2Q200.0 196.5 200.0 196.0Q200.0 195.5 200.8 195.0Q201.5 194.5 201.5 194.0Q201.5 193.5 202.2 193.0Q203.0 192.5 203.2 191.5Q203.5 190.5 204.5 189.5Q205.5 188.5 207.5 183.8L209.5 179.0 M186.5 200.0Q194.5 192.0 194.5 191.5Q194.5 191.0 195.2 190.5Q196.0 190.0 197.2 187.5Q198.5 185.0 199.0 184.8Q199.5 184.5 202.8 176.2Q206.0 168.0 207.0 163.0Q208.0 158.0 208.8 150.0Q209.5 142.0 209.2 123.5Q209.0 105.0 207.8 97.2Q206.5 89.5 204.5 85.0L202.5 80.5"/></svg>

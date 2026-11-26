@@ -1,3 +1,4 @@
+import { zipSync } from 'fflate';
 import { renderArt } from './render-art.mjs';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,7 @@ for (const path of ['assets', 'vendor', 'index.html', 'atlas.js', 'atlas.css', '
 const source = await readFile(join(root, 'catalog.js'), 'utf8');
 const { catalog, styles } = runInNewContext(source + '\n;({ catalog, styles })');
 const items = [];
+const outlineFiles = {};
 for (const icon of catalog) {
   if (icon.art) await renderArt(root, output, icon, styles);
   for (const style of styles) {
@@ -27,6 +29,7 @@ for (const icon of catalog) {
     const file = join(output, 'assets', icon.id, variant);
     // Registry files carry text. Embed the original PNG in a portable image file.
     const svg = variant === 'black-outline' ? await readFile(file + '.svg', 'utf8') : '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256"><image width="256" height="256" xlink:href="data:image/png;base64,' + (await readFile(file + '.png')).toString('base64') + '"/></svg>\n';
+    if (variant === 'black-outline') outlineFiles[icon.id + '.svg'] = Buffer.from(svg);
     const target = 'public/icons/' + name + '.svg';
     await writeFile(join(registry, name + '.json'), JSON.stringify({
       $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...meta,
@@ -39,4 +42,5 @@ await writeFile(join(registry, 'registry.json'), JSON.stringify({
   $schema: 'https://ui.shadcn.com/schema/registry.json', name: 'emoji-atlas',
   homepage: 'https://3d-icons-4h3b.vercel.app', items
 }));
+await writeFile(join(output, 'black-outline-svg.zip'), zipSync(outlineFiles, { level: 6 }));
 console.log('Built ' + items.length + ' registry items');

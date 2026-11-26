@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>flag-icons, https://github.com/lipis/flag-icons. Adapted framing and material treatments. The MIT License (MIT)
+
+Copyright (c) 2013 Panayiotis Lipiridis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</metadata><path fill="none" stroke="#202124" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.0 86.0L107.0 86.0 M19.0 127.5L106.5 127.5 M19.0 169.0L106.5 169.0 M35.0 81.0Q37.5 80.0 38.0 79.2Q38.5 78.5 39.0 78.5Q39.5 78.5 42.0 76.5Q44.5 74.5 45.5 74.5Q46.5 74.5 47.0 75.2Q47.5 76.0 50.2 77.5Q53.0 79.0 53.5 79.8Q54.0 80.5 54.8 80.5L55.5 80.5 M35.0 81.0Q38.0 68.5 36.2 67.5Q34.5 66.5 34.0 65.8Q33.5 65.0 33.0 65.0Q32.5 65.0 32.0 64.2Q31.5 63.5 31.0 63.5Q30.5 63.5 30.0 62.8Q29.5 62.0 29.0 62.0Q28.5 62.0 28.5 61.5Q28.5 61.0 34.8 60.8Q41.0 60.5 42.8 55.0Q44.5 49.5 45.2 49.5Q46.0 49.5 47.8 55.0Q49.5 60.5 55.8 60.8Q62.0 61.0 62.0 61.5Q62.0 62.0 60.8 62.5Q59.5 63.0 58.8 64.0Q58.0 65.0 57.5 65.0Q57.0 65.0 55.2 66.8Q53.5 68.5 53.0 68.5Q52.5 68.5 54.0 74.5L55.5 80.5 M106.5 127.5L106.5 169.0 M106.5 127.5L107.0 86.0 M106.5 169.0L107.0 209.0 M107.0 46.5L107.0 86.0 M148.5 46.5L148.5 86.0 M148.5 86.0L236.5 86.0 M148.5 86.0L149.0 127.5 M148.5 209.0L149.0 169.0 M149.0 127.5L236.5 127.5 M149.0 127.5L149.0 169.0 M149.0 169.0L236.5 169.0"/><path fill="none" stroke="#202124" stroke-linejoin="round" stroke-width="2.3" d="M127.8 45.5L18.0 45.5L18.0 127.8L18.0 210.0L127.8 210.0L237.5 210.0L237.5 127.8L237.5 45.5L127.8 45.5Z"/></svg>

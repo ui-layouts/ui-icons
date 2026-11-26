@@ -52,6 +52,14 @@ function draw(){
 function details(){
   const item=active(), filename=item.id+'-'+slug(style)+'.png';
   el('title').textContent=item.name;el('download').href=asset(item,style);el('download').download=filename;
+  const svgDownload = el('downloadSvg');
+  svgDownload.hidden = style !== 'Black outline';
+  if (!svgDownload.hidden) {
+    svgDownload.href = previewAsset(item,style);
+    svgDownload.download = item.id + '-black-outline.svg';
+  } else {
+    svgDownload.removeAttribute('href');
+  }
   swatches.forEach((b,i)=>{b.firstChild.src=previewAsset(item,styles[i]);b.setAttribute('aria-pressed',styles[i]===style);b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
   const index=groupIndex;
   el('priorGroup').title='Previous collection: '+groups[wrap(index-1,groups.length)];

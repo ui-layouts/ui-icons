@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>OpenMoji (Vanessa Boutzikoudi), https://openmoji.org/, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Adapted framing and material treatments.</metadata><svg x="0" y="0" width="256" height="256" id="emoji" viewBox="0 0 72 72" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <g id="line-supplement">
+    <line x1="36" x2="36" y1="4.2" y2="67.7" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="38.9" x2="33.1" y1="35.9" y2="35.9" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="38.9" x2="33.1" y1="30.9" y2="30.9" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="38.9" x2="33.1" y1="40.9" y2="40.9" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="25.6" x2="46.5" y1="58.6" y2="58.6" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+    <line x1="23.6" x2="48.4" y1="16" y2="16" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2"/>
+  </g>
+  <g id="line">
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M35.9,4c-11,6.4-18.3,18.3-18.3,31.9S25,61.5,36,67.9h0.1C47,61.5,54.4,49.6,54.4,36C54.4,22.3,47,10.4,35.9,4"/>
+  </g>
+</svg>
+<path fill="none" stroke="#202124" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M112.5 222.0L121.0 216.0 M138.5 201.0Q148.5 190.5 148.5 190.0Q148.5 189.5 150.0 188.0Q151.5 186.5 151.5 186.0Q151.5 185.5 154.0 182.2Q156.5 179.0 156.8 178.0Q157.0 177.0 157.5 176.8Q158.0 176.5 158.2 175.5Q158.5 174.5 159.0 174.2Q159.5 174.0 163.5 165.5Q167.5 157.0 170.5 147.0Q173.5 137.0 174.8 128.2Q176.0 119.5 175.8 108.8Q175.5 98.0 173.8 88.5Q172.0 79.0 169.5 71.2L167.0 63.5"/></svg>
