@@ -1,9 +1,34 @@
 const el = id => document.getElementById(id);
 const groups = ['All categories', ...categories];
-const lead = ['maracas','whistle','stopwatch','football-helmet','grand-piano','acoustic-guitar','fried-egg'];
-const all = [...lead.map(id => catalog.find(item => item.id === id)), ...catalog.filter(item => !lead.includes(item.id))];
+const all = catalog;
+function shuffled(list) {
+  const order = [...list];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+function mixedCarousel(icons) {
+  const flags = shuffled(icons.filter(icon => icon.categories.includes('Flags')));
+  const others = shuffled(icons.filter(icon => !icon.categories.includes('Flags')));
+  if (!flags.length || !others.length) return shuffled(icons);
+  const count = Math.max(others.length, 5 * flags.length);
+  const mixed = [];
+  let nextFlag = 0;
+  for (let i = 0; i < count; i++) {
+    mixed.push(others[i % others.length]);
+    if (Math.floor((i + 1) * flags.length / count) > nextFlag) {
+      mixed.push(flags[nextFlag++]);
+    }
+  }
+  return mixed;
+}
+
+const mixed = mixedCarousel(all);
 const wrap = (i,n) => ((i % n) + n) % n;
-let items = all, position = 3, style = styles[0], frame, start, dragged;
+let items = mixed, position = 0, style = styles[0], frame, start, dragged;
 const slug = s => s.toLowerCase().replaceAll(' ','-');
 const active = () => items[wrap(Math.round(position),items.length)];
 const asset = (item,s) => 'assets/'+item.id+'/'+slug(s)+'.png';
@@ -19,7 +44,7 @@ const sprites = Array.from({length:9}, () => {
 const swatches = styles.map(s=>{
   const b=document.createElement('button'); b.className='swatch';
   const img=new Image(); img.alt=''; b.append(img,document.createTextNode(s));
-  b.onclick=()=>{style=s; draw(); details()}; el('styles').append(b); return b;
+  b.onclick=()=>{if(style===s)return;style=s; draw(); details()}; el('styles').append(b); return b;
 });
 function draw(){
   const stage=el('stage'), w=stage.clientWidth,h=stage.clientHeight;
@@ -44,7 +69,7 @@ function draw(){
     b.style.left=(t*100)+'%'; b.style.top=((upper+lower)/10)+'%';
     b.style.setProperty('--size',size+'px'); b.dataset.offset=offset;
     b.setAttribute('aria-label',item.name);
-    const img=b.firstChild, url=previewAsset(item,style); if(img.getAttribute('src')!==url)img.src=url;
+    const img=b.firstChild, url=previewAsset(item,style); if(!b.hidden && img.getAttribute('src')!==url)img.src=url;
   });
   el('stage').querySelector('rect').setAttribute('x',mobile?'280':'370');
   el('stage').querySelector('rect').setAttribute('width',mobile?'440':'260');
@@ -60,7 +85,7 @@ function details(){
   } else {
     svgDownload.removeAttribute('href');
   }
-  swatches.forEach((b,i)=>{b.firstChild.src=previewAsset(item,styles[i]);b.setAttribute('aria-pressed',styles[i]===style);b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
+  swatches.forEach((b,i)=>{const url=previewAsset(item,styles[i]);if(b.firstChild.getAttribute('src')!==url)b.firstChild.src=url;b.setAttribute('aria-pressed',styles[i]===style);b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
   const index=groupIndex;
   el('priorGroup').title='Previous collection: '+groups[wrap(index-1,groups.length)];
   el('nextGroup').title='Next collection: '+groups[wrap(index+1,groups.length)];
@@ -86,7 +111,7 @@ function settle(target){
 function slide(by){if(items.length<2)return;settle(Math.round(position)+by)}
 function chooseGroup(index){
   clearTimeout(wheelTimer);cancelAnimationFrame(frame);groupIndex=wrap(index,groups.length);showGroup(groups[groupIndex]);
-  items=groupIndex?all.filter(i=>i.categories.includes(groups[groupIndex])):all;
+  items=groupIndex?all.filter(i=>i.categories.includes(groups[groupIndex])):mixed;
   if (['Flags', 'Countries'].includes(groups[groupIndex])) items.sort((a,b)=>a.name.localeCompare(b.name,'en'));
   position=0;draw();details();
 }
