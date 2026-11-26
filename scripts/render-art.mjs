@@ -1,3 +1,4 @@
+import { prepareSurface, renderSurface } from './material-surfaces.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
@@ -60,8 +61,6 @@ function renderMaterial(original, style) {
     const lum=(r+g*2+b)*0.25;
     let gain=1, light=0;
     switch(style){
-      case 'Clay':
-        light=relief+11-(x+y)*0.04; gain=.97;break;
       case 'Liquid glass': {
         const glint=Math.max(0,1-Math.abs(y+x*.22-91)/22);
         light=relief*1.5+glint*56+(y<85?11:0);gain=.9;break;
@@ -76,16 +75,6 @@ function renderMaterial(original, style) {
         light=relief< -8?-25:relief>8?14:2;break;
       case 'Pixel art':
         r=Math.round(r/12)*12;g=Math.round(g/12)*12;b=Math.round(b/12)*12;break;
-      case 'Embroidery': {
-        const stitch=(x+(Math.floor(y/5)%2?y:-y)+512)%6;
-        gain=stitch===0?.73:stitch===1?1.17:.98;light=relief*.5;break;
-      }
-      case 'Blueprint': {
-        const edge=Math.max(Math.abs(value(upper)-lum),Math.abs(value(lower)-lum),Math.abs(a-original[upper+3]),Math.abs(a-original[lower+3]));
-        const grid=x%16===0||y%16===0?15:0;
-        r=17+lum*.07+grid;g=64+lum*.12+grid;b=101+lum*.22+grid;
-        light=Math.min(175,edge*2);break;
-      }
       default: throw new Error('Unknown material '+style);
     }
     out[dst]=clamp(r*gain+light);out[dst+1]=clamp(g*gain+light);out[dst+2]=clamp(b*gain+light);out[dst+3]=a;
@@ -146,7 +135,14 @@ export async function renderArt(root, output, icon, styles) {
   if (padded) raw = straightPixels(svgFrame(source, false, credit, true));
   const folder=join(output,'assets',icon.id);
   await mkdir(folder,{recursive:true});
+  // Source PNGs are copied to dist by the registry build before this pass.
+  const illustrated = new Set(await readdir(join(root,'assets',icon.id)).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }));
+  let surface;
   for(const style of styles){
+    if (illustrated.has(styleslug(style)+'.png')) continue;
     const path=join(folder,styleslug(style));
     let pixels;
     if(style==='Black outline'){
@@ -156,6 +152,13 @@ export async function renderArt(root, output, icon, styles) {
         : svgFrame(outline, false, credit, padded);
       await writeFile(path+'.svg',svg);
       pixels=straightPixels(svg);
+    } else if (['Clay','Blueprint','Embroidery'].includes(style)) {
+      if (!surface) {
+        const colorLayers = kind==='emoji' ? source.replace(/(<g\s+id="line")/, '$1 display="none"') : source;
+        const pigment = colorLayers===source ? raw : straightPixels(svgFrame(colorLayers,false,credit,padded));
+        surface = prepareSurface(raw,pigment,kind==='flag');
+      }
+      pixels=renderSurface(surface,style);
     } else pixels=renderMaterial(raw,style);
     await writeFile(path+'.png',encode(pixels,credit));
   }

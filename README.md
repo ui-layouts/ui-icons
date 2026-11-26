@@ -8,7 +8,7 @@ With Node.js 22 or newer, run `npm ci`, then `npm run build`, then `python -m ht
 
 ## Files
 
-The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm install` and `npm run build` from `components/`. Deploy the generated `dist/` directory to any static HTTPS host. The deployed PNGs are in `dist/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build renders the additional subjects from pinned vector sources. The object and style index is in `catalog.js`.
+The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm install` and `npm run build` from `components/`. Deploy the generated `dist/` directory to any static HTTPS host. The deployed PNGs are in `dist/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build uses supplied PNG artwork first and renders other variants from pinned vector sources. The object and style index is in `catalog.js`.
 
 The original collection’s clay icons come from its illustrated sheets. Liquid glass, risograph, cut paper, and blueprint use the camera studies as visual references. Anime uses hand-painted colors and cel shading.
 
@@ -27,7 +27,7 @@ Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original tra
 
 ### Expanded collections
 
-Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The nine material treatments are rendered at build time for the expanded collection.
+Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The shovel, play button, fireworks, scarf, paintbrush and toothbrush have separately illustrated Clay, Blueprint and Embroidery variants. The shared renderer uses rounded surfaces for Clay, navy fills and drafting lines for Blueprint, and directional thread and stitched borders for Embroidery.
 
 ### Black outline
 
