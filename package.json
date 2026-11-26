@@ -1,0 +1,10 @@
+{
+  "name": "emoji-atlas",
+  "private": true,
+  "scripts": { "build": "node scripts/build-registry.mjs" },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "flag-icons": "7.6.0",
+    "openmoji": "17.0.0"
+  }
+}

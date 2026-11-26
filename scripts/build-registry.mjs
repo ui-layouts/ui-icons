@@ -1,3 +1,4 @@
+import { renderArt } from './render-art.mjs';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -14,6 +15,7 @@ const source = await readFile(join(root, 'catalog.js'), 'utf8');
 const { catalog, styles } = runInNewContext(source + '\n;({ catalog, styles })');
 const items = [];
 for (const icon of catalog) {
+  if (icon.art) await renderArt(root, output, icon, styles);
   for (const style of styles) {
     const variant = style.toLowerCase().replaceAll(' ', '-');
     const name = icon.id + '-' + variant;
@@ -22,7 +24,7 @@ for (const icon of catalog) {
       description: icon.name + ' in ' + style + ' from the ' + icon.collection + ' collection.',
       categories: [...new Set([...icon.categories, icon.collection].map(name => name.toLowerCase())), variant]
     };
-    const file = join(root, 'assets', icon.id, variant);
+    const file = join(output, 'assets', icon.id, variant);
     // Registry files carry text. Embed the original PNG in a portable image file.
     const svg = variant === 'black-outline' ? await readFile(file + '.svg', 'utf8') : '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256"><image width="256" height="256" xlink:href="data:image/png;base64,' + (await readFile(file + '.png')).toString('base64') + '"/></svg>\n';
     const target = 'public/icons/' + name + '.svg';
