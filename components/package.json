@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"node build.cjs"},"dependencies":{"@base-ui/react":"1.6.0","react":"19.2.7","react-dom":"19.2.7"},"devDependencies":{"webpack":"5.108.4"}}

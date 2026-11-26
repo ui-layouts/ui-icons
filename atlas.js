@@ -7,7 +7,9 @@ let items = all, position = 3, style = styles[0], frame, start, dragged;
 const slug = s => s.toLowerCase().replaceAll(' ','-');
 const active = () => items[wrap(Math.round(position),items.length)];
 const asset = (item,s) => 'assets/'+item.id+'/'+slug(s)+'.png';
-for (const g of groups) el('collection').add(new Option(g));
+let groupIndex = 0;
+const showGroup = AtlasCollection.mount(el('collection'), groups, value => chooseGroup(groups.indexOf(value)));
+showGroup(groups[groupIndex]);
 const sprites = Array.from({length:9}, () => {
   const b = document.createElement('button'); b.className='sprite'; b.tabIndex=-1;
   const img=new Image(); img.alt=''; img.draggable=false; b.append(img); el('orbit').append(b);
@@ -40,9 +42,6 @@ function draw(){
     b.hidden=Math.abs(offset)>Math.floor((items.length-1)/2) && items.length%2===1;
     b.style.left=(t*100)+'%'; b.style.top=((upper+lower)/10)+'%';
     b.style.setProperty('--size',size+'px'); b.dataset.offset=offset;
-    const inside=halfLane+gap-Math.abs(x)+size/2;
-    const clip=offset===0?0:Math.min(size,Math.max(0,inside));
-    b.style.clipPath=x<0?'inset(0 '+clip+'px 0 0)':'inset(0 0 0 '+clip+'px)';
     b.setAttribute('aria-label',item.name);
     const img=b.firstChild, url=asset(item,style); if(img.getAttribute('src')!==url)img.src=url;
   });
@@ -53,7 +52,7 @@ function details(){
   const item=active(), filename=item.id+'-'+slug(style)+'.png';
   el('title').textContent=item.name;el('download').href=asset(item,style);el('download').download=filename;
   swatches.forEach((b,i)=>{b.firstChild.src=asset(item,styles[i]);b.setAttribute('aria-pressed',styles[i]===style);b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
-  const index=el('collection').selectedIndex;
+  const index=groupIndex;
   el('priorGroup').textContent='‹ '+groups[wrap(index-1,groups.length)];
   el('nextGroup').textContent=groups[wrap(index+1,groups.length)]+' ›';
   el('command').textContent='gh api -H "Accept: application/vnd.github.raw+json" repos/ui-layouts/3d-icons/contents/'+asset(item,style)+' > '+filename;
@@ -73,13 +72,12 @@ function settle(target){
 }
 function slide(by){settle(Math.round(position)+by)}
 function chooseGroup(index){
-  clearTimeout(wheelTimer);cancelAnimationFrame(frame);el('collection').selectedIndex=wrap(index,groups.length);
-  items=el('collection').selectedIndex?all.filter(i=>i.collection===el('collection').value):all;
+  clearTimeout(wheelTimer);cancelAnimationFrame(frame);groupIndex=wrap(index,groups.length);showGroup(groups[groupIndex]);
+  items=groupIndex?all.filter(i=>i.collection===groups[groupIndex]):all;
   position=0;draw();details();
 }
-el('collection').onchange=()=>chooseGroup(el('collection').selectedIndex);
-el('priorGroup').onclick=()=>chooseGroup(el('collection').selectedIndex-1);
-el('nextGroup').onclick=()=>chooseGroup(el('collection').selectedIndex+1);
+el('priorGroup').onclick=()=>chooseGroup(groupIndex-1);
+el('nextGroup').onclick=()=>chooseGroup(groupIndex+1);
 el('prev').onclick=()=>slide(-1);el('next').onclick=()=>slide(1);
 const stage=el('stage');
 stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();slide(e.key==='ArrowRight'?1:-1)}};

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emoji Atlas</title><link rel="stylesheet" href="atlas.css"><script defer src="catalog.js"></script><script defer src="atlas.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emoji Atlas</title><link rel="stylesheet" href="atlas.css"><script defer src="catalog.js"></script><script defer src="vendor/collection-select.js"></script><script defer src="atlas.js"></script></head>
 <body><main>
 <header><div class="logo" aria-label="Emoji Atlas">✳</div><span>Emoji Atlas</span></header>
 <section class="stage" id="stage" tabindex="0" aria-label="Icon carousel. Use the left and right arrow keys.">
 <svg class="tracks" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="lane"><rect x="370" width="260" height="500"/></clipPath></defs><path fill="#f1f1ef" clip-path="url(#lane)" d="M0 -158 Q500 528 1000 -158 L1000 90 Q500 830 0 90Z"/><path fill="none" stroke="#d7d7d4" vector-effect="non-scaling-stroke" d="M0 -158 Q500 528 1000 -158 M0 90 Q500 830 1000 90"/></svg>
 <div id="orbit"></div></section>
 <section class="selection" aria-label="Active icon"><div class="name"><button id="prev" aria-label="Previous icon">‹</button><h1 id="title"></h1><button id="next" aria-label="Next icon">›</button></div><div class="actions"><a id="download" download>↓ Download PNG</a><button id="copy">Copy PNG</button><button id="cli">〉 CLI</button></div></section>
-<section class="controls" aria-label="Browse icons"><div class="collections"><button id="priorGroup" aria-label="Previous collection"></button><select id="collection" aria-label="Collection"></select><button id="nextGroup" aria-label="Next collection"></button></div><div id="styles" aria-label="Icon styles"></div></section>
+<section class="controls" aria-label="Browse icons"><div class="collections"><button id="priorGroup" aria-label="Previous collection"></button><div id="collection"></div><button id="nextGroup" aria-label="Next collection"></button></div><div id="styles" aria-label="Icon styles"></div></section>
 <button class="find" id="find" aria-label="Search icons">⌕ <span>Search</span></button>
 </main><dialog id="searchDialog"><form method="dialog"><h2>Find an icon</h2><button aria-label="Close search">×</button></form><input type="search" id="query" placeholder="Search all icons" aria-label="Search all icons"><div id="results"></div></dialog>
 <dialog id="cliDialog"><form method="dialog"><h2>Use in your project</h2><button aria-label="Close CLI">×</button></form><p id="cliInfo"></p><code id="command"></code><button id="copyCommand">Copy command</button></dialog><div id="status" role="status"></div></body></html>

@@ -8,7 +8,7 @@ From the project directory, run `python -m http.server 8000` and open http://loc
 
 ## Files
 
-The gallery uses plain HTML, CSS and JavaScript with no dependencies or build step. Deploy this directory to any static HTTPS host. Individual icons are in `assets/<object>/<style>.png`. The object and style index is in `catalog.js`.
+The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm install` and `npm run build` from `components/`. Deploy this directory to any static HTTPS host. Individual icons are in `assets/<object>/<style>.png`. The object and style index is in `catalog.js`.
 
 The clay icons come from the original collection sheets. Liquid glass, risograph, cut paper, and blueprint use the camera studies as visual references. Anime uses hand-painted colors and cel shading.
 
