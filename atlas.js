@@ -3,7 +3,7 @@ const groups = ['All collections', ...new Set(catalog.map(item => item.collectio
 const lead = ['maracas','whistle','stopwatch','football-helmet','grand-piano','acoustic-guitar','fried-egg'];
 const all = [...lead.map(id => catalog.find(item => item.id === id)), ...catalog.filter(item => !lead.includes(item.id))];
 const wrap = (i,n) => ((i % n) + n) % n;
-let items = all, position = 3, style = styles[0], frame, start, dragged, accumulated = 0, lastWheel = 0, lastStep = 0;
+let items = all, position = 3, style = styles[0], frame, start, dragged;
 const slug = s => s.toLowerCase().replaceAll(' ','-');
 const active = () => items[wrap(Math.round(position),items.length)];
 const asset = (item,s) => 'assets/'+item.id+'/'+slug(s)+'.png';
@@ -20,15 +20,29 @@ const swatches = styles.map(s=>{
 });
 function draw(){
   const stage=el('stage'), w=stage.clientWidth,h=stage.clientHeight;
-  const mobile=w<650, step=mobile?.31:.173;
+  const mobile=matchMedia('(max-width:650px)').matches;
+  const halfLane=w*(mobile?.22:.13), gap=Math.max(5,w*.008);
+  const baseSize=Math.min(2*halfLane-2*gap,h*.54);
   sprites.forEach((b,i)=>{
-    const offset=i-4, delta=offset+Math.round(position)-position;
-    const item=items[wrap(Math.round(position)+offset,items.length)];
-    const x=step*delta/(1+(mobile?.075:.06)*Math.abs(delta));
-    const size=Math.min(w*(mobile?.44:.24),h*.59)/(1+Math.abs(delta)*.31);
-    b.hidden=Math.abs(delta)>Math.min(3.95,Math.floor(items.length/2)+.01);
-    b.style.left=(50+100*x)+'%'; b.style.top=(65-178*x*x)+'%';
+    // Keep the same DOM image under the pointer as the nearest index changes.
+    const center=Math.round(position);
+    const index=center+wrap(i-center+4,sprites.length)-4;
+    const offset=index-center, delta=index-position, distance=Math.abs(delta);
+    const item=items[wrap(index,items.length)];
+    const first=halfLane+gap+baseSize/(2*1.48);
+    const x=Math.sign(delta)*first*(-Math.expm1(-.43*distance))/(-Math.expm1(-.43));
+    const t=.5+x/w, bend=2*t*(1-t);
+    // Evaluate both SVG quadratics at the same horizontal coordinate.
+    const upper=-158+686*bend, lower=90+740*bend;
+    const slope=(1426*(1-2*t))*h/(500*w);
+    const thickness=(lower-upper)*h/500/Math.hypot(1,slope);
+    const size=Math.min(baseSize/(1+.48*distance),thickness*.96);
+    b.hidden=Math.abs(offset)>Math.floor((items.length-1)/2) && items.length%2===1;
+    b.style.left=(t*100)+'%'; b.style.top=((upper+lower)/10)+'%';
     b.style.setProperty('--size',size+'px'); b.dataset.offset=offset;
+    const inside=halfLane+gap-Math.abs(x)+size/2;
+    const clip=offset===0?0:Math.min(size,Math.max(0,inside));
+    b.style.clipPath=x<0?'inset(0 '+clip+'px 0 0)':'inset(0 0 0 '+clip+'px)';
     b.setAttribute('aria-label',item.name);
     const img=b.firstChild, url=asset(item,style); if(img.getAttribute('src')!==url)img.src=url;
   });
@@ -45,14 +59,21 @@ function details(){
   el('command').textContent='gh api -H "Accept: application/vnd.github.raw+json" repos/ui-layouts/3d-icons/contents/'+asset(item,style)+' > '+filename;
   el('cliInfo').textContent='Run in your project with GitHub CLI signed in to an account with repository access.';
 }
-function slide(by){
-  cancelAnimationFrame(frame);const from=position,target=Math.round(position)+by,t0=performance.now();
-  function tick(t){const k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(t-t0)/200);
-    position=from+(target-from)*(1-(1-k)**3);draw();if(k<1)frame=requestAnimationFrame(tick);else details()}
+function settle(target){
+  cancelAnimationFrame(frame);
+  const from=position, t0=performance.now();
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:210+Math.min(1,Math.abs(target-from))*100;
+  function tick(now){
+    const progress=duration?Math.min(1,(now-t0)/duration):1;
+    position=target+(from-target)*(1-progress)**3;
+    draw();
+    if(progress<1) frame=requestAnimationFrame(tick); else details();
+  }
   tick(t0);
 }
+function slide(by){settle(Math.round(position)+by)}
 function chooseGroup(index){
-  cancelAnimationFrame(frame);el('collection').selectedIndex=wrap(index,groups.length);
+  clearTimeout(wheelTimer);cancelAnimationFrame(frame);el('collection').selectedIndex=wrap(index,groups.length);
   items=el('collection').selectedIndex?all.filter(i=>i.collection===el('collection').value):all;
   position=0;draw();details();
 }
@@ -62,15 +83,46 @@ el('nextGroup').onclick=()=>chooseGroup(el('collection').selectedIndex+1);
 el('prev').onclick=()=>slide(-1);el('next').onclick=()=>slide(1);
 const stage=el('stage');
 stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();slide(e.key==='ArrowRight'?1:-1)}};
-stage.onpointerdown=e=>{if(e.button!==0)return;cancelAnimationFrame(frame);start={x:e.clientX,pos:position,id:e.pointerId};dragged=false};
-stage.onpointermove=e=>{if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x;
-  if(Math.abs(dx)>4&&!dragged){dragged=true;stage.setPointerCapture(e.pointerId)}
-  if(dragged){position=start.pos-dx/Math.max(70,stage.clientWidth*.14);draw()}};
-function release(){if(start&&dragged)slide(0);start=null}
-stage.onpointerup=release;stage.onpointercancel=release;stage.onpointerleave=()=>{if(!dragged)start=null};
-stage.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const t=performance.now();
- if(t-lastWheel>140)accumulated=0;lastWheel=t;accumulated+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:1);
- if(Math.abs(accumulated)>=35&&t-lastStep>190){slide(Math.sign(accumulated));accumulated=0;lastStep=t}},{passive:false});
+function pixelsPerIcon(){return Math.max(86,stage.clientWidth*(stage.clientWidth<=650?.38:.22))}
+function queueDraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+stage.onpointerdown=e=>{
+  if(e.button!==0||start)return;
+  clearTimeout(wheelTimer);cancelAnimationFrame(frame); dragged=false;
+  start={id:e.pointerId,x:e.clientX,pos:position,lastX:e.clientX,time:e.timeStamp,speed:0};
+  e.target.setPointerCapture(e.pointerId);
+};
+stage.onpointermove=e=>{
+  if(!start||start.id!==e.pointerId)return;
+  const dx=e.clientX-start.x;
+  if(!dragged && Math.abs(dx)<4)return;
+  dragged=true;
+  const dt=Math.max(1,e.timeStamp-start.time);
+  const velocity=(e.clientX-start.lastX)/dt;
+  const weight=1-Math.exp(-dt/32);
+  start.speed+=(velocity-start.speed)*weight;
+  start.lastX=e.clientX;start.time=e.timeStamp;
+  position=start.pos-dx/pixelsPerIcon();
+  queueDraw();
+};
+function release(e){
+  if(!start||start.id!==e.pointerId)return;
+  if(dragged){
+    const speed=e.type==='pointerup'&&e.timeStamp-start.time<80?start.speed:0;
+    const travel=Math.max(-1.25,Math.min(1.25,-speed*115/pixelsPerIcon()));
+    settle(Math.round(position+travel));
+  }
+  start=null;
+}
+stage.onpointerup=release;stage.onpointercancel=release;
+let wheelTimer;
+stage.addEventListener('wheel',e=>{
+  if(e.ctrlKey||start)return;
+  e.preventDefault();cancelAnimationFrame(frame);clearTimeout(wheelTimer);
+  const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  const unit=e.deltaMode===1?16:e.deltaMode===2?stage.clientWidth:1;
+  position+=delta*unit/pixelsPerIcon();queueDraw();
+  wheelTimer=setTimeout(()=>settle(Math.round(position)),120);
+},{passive:false});
 let timer;
 function toast(s){clearTimeout(timer);el('status').textContent=s;timer=setTimeout(()=>el('status').textContent='',2200)}
 el('copy').onclick=async()=>{try{const blob=fetch(el('download').href).then(r=>{if(!r.ok)throw Error();return r.blob()});
