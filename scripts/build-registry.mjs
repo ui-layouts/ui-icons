@@ -20,7 +20,7 @@ for (const icon of catalog) {
     const meta = {
       name, type: 'registry:file', title: icon.name + ' · ' + style,
       description: icon.name + ' in ' + style + ' from the ' + icon.collection + ' collection.',
-      categories: [icon.collection.toLowerCase(), variant]
+      categories: [...new Set([...icon.categories, icon.collection].map(name => name.toLowerCase())), variant]
     };
     const file = join(root, 'assets', icon.id, variant);
     // Registry files carry text. Embed the original PNG in a portable image file.

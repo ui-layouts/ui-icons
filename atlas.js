@@ -1,5 +1,5 @@
 const el = id => document.getElementById(id);
-const groups = ['All collections', ...new Set(catalog.map(item => item.collection))];
+const groups = ['All categories', ...categories];
 const lead = ['maracas','whistle','stopwatch','football-helmet','grand-piano','acoustic-guitar','fried-egg'];
 const all = [...lead.map(id => catalog.find(item => item.id === id)), ...catalog.filter(item => !lead.includes(item.id))];
 const wrap = (i,n) => ((i % n) + n) % n;
@@ -40,7 +40,7 @@ function draw(){
     const slope=(1426*(1-2*t))*h/(500*w);
     const thickness=(lower-upper)*h/500/Math.hypot(1,slope);
     const size=Math.min(baseSize/(1+.48*distance),thickness*.96);
-    b.hidden=Math.abs(offset)>Math.floor((items.length-1)/2) && items.length%2===1;
+    b.hidden=offset < -Math.floor((items.length-1)/2) || offset > Math.floor(items.length/2);
     b.style.left=(t*100)+'%'; b.style.top=((upper+lower)/10)+'%';
     b.style.setProperty('--size',size+'px'); b.dataset.offset=offset;
     b.setAttribute('aria-label',item.name);
@@ -75,10 +75,10 @@ function settle(target){
   }
   tick(t0);
 }
-function slide(by){settle(Math.round(position)+by)}
+function slide(by){if(items.length<2)return;settle(Math.round(position)+by)}
 function chooseGroup(index){
   clearTimeout(wheelTimer);cancelAnimationFrame(frame);groupIndex=wrap(index,groups.length);showGroup(groups[groupIndex]);
-  items=groupIndex?all.filter(i=>i.collection===groups[groupIndex]):all;
+  items=groupIndex?all.filter(i=>i.categories.includes(groups[groupIndex])):all;
   position=0;draw();details();
 }
 el('priorGroup').onclick=()=>chooseGroup(groupIndex-1);
@@ -89,7 +89,7 @@ stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefa
 function pixelsPerIcon(){return Math.max(86,stage.clientWidth*(stage.clientWidth<=650?.38:.22))}
 function queueDraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
 stage.onpointerdown=e=>{
-  if(e.button!==0||start)return;
+  if(items.length<2||e.button!==0||start)return;
   clearTimeout(wheelTimer);cancelAnimationFrame(frame); dragged=false;
   start={id:e.pointerId,x:e.clientX,pos:position,lastX:e.clientX,time:e.timeStamp,speed:0};
   e.target.setPointerCapture(e.pointerId);
@@ -119,7 +119,7 @@ function release(e){
 stage.onpointerup=release;stage.onpointercancel=release;
 let wheelTimer;
 stage.addEventListener('wheel',e=>{
-  if(e.ctrlKey||start)return;
+  if(items.length<2||e.ctrlKey||start)return;
   e.preventDefault();cancelAnimationFrame(frame);clearTimeout(wheelTimer);
   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   const unit=e.deltaMode===1?16:e.deltaMode===2?stage.clientWidth:1;
@@ -175,7 +175,7 @@ function highlight(index) {
 }
 function suggestions() {
   const term = query.value.trim().toLowerCase();
-  matches = all.filter(item => (item.name+' '+item.collection).toLowerCase().includes(term));
+  matches = all.filter(item => ([item.name,item.collection,...item.categories].join(' ')).toLowerCase().includes(term));
   highlighted = -1;
   query.removeAttribute('aria-activedescendant');
   el('empty').hidden = matches.length > 0;
@@ -186,7 +186,7 @@ function suggestions() {
     row.setAttribute('aria-selected','false');
     const name = document.createElement('span'), category = document.createElement('small');
     name.textContent = item.name;
-    category.textContent = item.collection;
+    category.textContent = item.categories[0];
     row.append(name, category);
     row.onmousedown = e => e.preventDefault();
     row.onclick = () => pickMatch(item);
