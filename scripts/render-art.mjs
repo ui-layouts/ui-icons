@@ -1,3 +1,4 @@
+import { renderClayFlag } from './clay-flag.mjs';
 import { prepareSurface, renderSurface } from './material-surfaces.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -152,7 +153,10 @@ export async function renderArt(root, output, icon, styles) {
         : svgFrame(outline, false, credit, padded);
       await writeFile(path+'.svg',svg);
       pixels=straightPixels(svg);
-    } else if (['Clay','Blueprint','Embroidery'].includes(style)) {
+    } else if (style === 'Clay') {
+      if (!icon.categories.includes('Flags')) throw new Error('Missing illustrated Clay asset for ' + icon.id);
+      pixels = renderClayFlag(raw);
+    } else if (['Blueprint','Embroidery'].includes(style)) {
       if (!surface) {
         const colorLayers = kind==='emoji' ? source.replace(/(<g\s+id="line")/, '$1 display="none"') : source;
         const pigment = colorLayers===source ? raw : straightPixels(svgFrame(colorLayers,false,credit,padded));

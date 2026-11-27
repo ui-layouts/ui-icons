@@ -105,7 +105,7 @@ export function renderSurface(surface, style) {
     if(sx<8||sx>=size-1||sy<8||sy>=size-1)continue;
     let p=sy*size+sx;
     let side=0;
-    const extrusion = style==='Clay'?6:style==='Blueprint'?4:2;
+    const extrusion = style==='Blueprint'?4:2;
     while(!raw[p*4+3] && side<extrusion){side++;p-=size+(side%2)}
     const i=p*4,alpha=raw[i+3];if(!alpha)continue;
     const o=(y*size+x)*4;
@@ -114,14 +114,7 @@ export function renderSurface(surface, style) {
     const dx=(depth[p+1]-depth[p-1])*.5,dy=(depth[p+size]-depth[p-size])*.5;
     const light=(dx*.48+dy*.65+.8)/Math.hypot(dx,dy,1);
     const grain=((x*17+y*73+x*y*31)%97)/97-.5;
-    if(style==='Clay'){
-      const ink=Math.max(raw[i],raw[i+1],raw[i+2])<32 && !flag;
-      const innerInk=ink && border>7;
-      const shade=.79+.33*light-.002*(sy-128)-(side?.17+side*.013:0)-(innerInk?.16:0);
-      const bounce=8+grain*3;
-      const wave=flag?1+.09*Math.sin(sx*.034+sy*.013):1;
-      r=(r*.90+21)*shade*wave+bounce;g=(g*.90+18)*shade*wave+bounce;b=(b*.9+16)*shade*wave+bounce;
-    } else if(style==='Blueprint'){
+    if(style==='Blueprint'){
       const near=Math.min(Math.abs(border-2.2),part);
       const line=Math.max(0,Math.min(1,1.9-near));
       const inset=Math.abs(border-5.8);

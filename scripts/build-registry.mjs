@@ -1,6 +1,6 @@
 import { zipSync } from 'fflate';
 import { renderArt } from './render-art.mjs';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -8,6 +8,7 @@ import { runInNewContext } from 'node:vm';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
 const registry = join(output, 'r');
+await rm(output, { recursive: true, force: true });
 await mkdir(registry, { recursive: true });
 for (const path of ['assets', 'vendor', 'index.html', 'atlas.js', 'atlas.css', 'catalog.js']) {
   await cp(join(root, path), join(output, path), { recursive: true });

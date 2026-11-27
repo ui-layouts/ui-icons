@@ -1,6 +1,6 @@
 # Emoji Atlas
 
-816 subjects across 25 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the PNG, copy it, or copy its shadcn CLI search or install command.
+744 subjects across 23 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the PNG, copy it, or copy its shadcn CLI search or install command.
 
 ## Run locally
 
@@ -27,7 +27,7 @@ Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original tra
 
 ### Expanded collections
 
-Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The shovel, play button, fireworks, scarf, paintbrush and toothbrush have separately illustrated Clay, Blueprint and Embroidery variants. The shared renderer uses rounded surfaces for Clay, navy fills and drafting lines for Blueprint, and directional thread and stitched borders for Embroidery.
+Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The shovel, play button, fireworks, scarf, paintbrush and toothbrush have separately illustrated Clay, Blueprint and Embroidery variants. Every non-flag subject has its own illustrated Clay PNG. Geographic flags use a sculpted clay flag miniature with each region’s design mapped onto the banner. The shared renderer uses navy fills and drafting lines for Blueprint, and directional thread and stitched borders for Embroidery.
 
 ### Black outline
 
