@@ -1,0 +1,6 @@
+Mechanical click is a trimmed, faded mono excerpt of camera-shutter from the
+freedesktop sound theme, recorded by freesound user horsthorstensen.
+Original recording: https://freesound.org/s/72714/
+Theme credits: https://github.com/freedesktop-unofficial-mirror/sound-theme-freedesktop/blob/master/CREDITS
+This adaptation is licensed under CC BY-SA 3.0:
+https://creativecommons.org/licenses/by-sa/3.0/

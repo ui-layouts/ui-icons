@@ -53,3 +53,5 @@
   .name button{flex-basis:32px;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){#copy .hi{transition:none}}
+
+#enableSound{position:absolute;z-index:3;top:12px;right:12px;padding:7px 12px;border-radius:8px;background:#f1f1ef;font-size:13px}
