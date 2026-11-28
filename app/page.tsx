@@ -10,7 +10,7 @@ export default function HomePage() {
         data={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Emoji Atlas",
+          name: "UI Icons",
           url: home.url,
         }}
       />

@@ -756,5 +756,5 @@ export const catalog: Icon[] = [
   {"id":"transgender-flag","name":"Transgender flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F3-FE0F-200D-26A7-FE0F"},
   {"id":"pirate-flag","name":"Pirate flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F4-200D-2620-FE0F"}
 ];
-export const styles = ["Clay", "Liquid glass", "Anime", "Risograph", "Cut paper", "Pixel art", "Black outline", "Embroidery", "Blueprint"] as const;
+export const styles = ["Clay", "Black outline", "Liquid glass", "Anime", "Risograph", "Cut paper", "Pixel art", "Embroidery", "Blueprint"] as const;
 export type Style = typeof styles[number];

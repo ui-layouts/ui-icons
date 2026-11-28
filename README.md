@@ -1,6 +1,6 @@
-# Emoji Atlas
+# UI Icons
 
-744 subjects across 23 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the PNG, copy it, or copy its shadcn CLI search or install command.
+744 subjects across 23 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the selected style as PNG or SVG, copy the PNG, or copy its shadcn CLI search or install command.
 
 ## Run locally
 
@@ -21,11 +21,11 @@ The original collection’s clay icons come from its illustrated sheets. Liquid 
 Search all variants or add one to a shadcn project:
 
 ```sh
-npx shadcn@latest search "https://3d-icons-4h3b.vercel.app/r/registry.json" -q camera
-npx shadcn@latest add "https://3d-icons-4h3b.vercel.app/r/camera-clay.json"
+npx shadcn@latest search "https://icons.ui-layouts.com/r/registry.json" -q camera
+npx shadcn@latest add "https://icons.ui-layouts.com/r/camera-clay.json"
 ```
 
-Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original transparent PNG so it works offline. The gallery download still provides the original PNG.
+Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original transparent PNG so it works offline. The download menu offers PNG and SVG for every style. The Black outline collection and the Anime, Risograph and Cut paper left arrows have vector paths. Other SVGs embed the transparent PNG.
 
 ### Expanded collections
 
@@ -33,7 +33,7 @@ Flags include all 249 ISO 3166-1 countries and territories, plus additional geog
 
 ### Black outline
 
-The gallery and shadcn registry use scalable SVGs for this style. Select Black outline to download the editable SVG or the matching transparent 256 × 256 PNG. Download the [complete SVG collection](https://3d-icons-4h3b.vercel.app/black-outline-svg.zip) as one ZIP. Copy PNG remains available. The gallery and CLI registry use the same SVG. Each exported SVG lives beside its PNG in the built object directory.
+The gallery and shadcn registry use scalable SVGs for this style. Select Black outline to download the editable SVG or the matching transparent 256 × 256 PNG. Download the [complete SVG collection](https://icons.ui-layouts.com/black-outline-svg.zip) as one ZIP. Copy PNG remains available. The gallery and CLI registry use the same SVG. Each exported SVG lives beside its PNG in the built object directory.
 
 The original collection uses path drawings derived from its colored references. For the expanded collections, the build traces the Clay silhouette, internal color boundaries and modeled creases into editable SVG paths. The outline PNG is rasterized from that SVG. Adapted geographic artwork retains its source and license in the exported files.
 
@@ -47,4 +47,4 @@ canonical page `/heart-pulse/`.
 Set the build environment variable `SITE_URL` to the public production origin
 when connecting a custom domain (for example `https://icons.ui-layouts.com`).
 It controls canonical URLs, structured data, social previews, the registry homepage
-and the sitemap. It defaults to the existing production Vercel address.
+and the sitemap. It defaults to `https://icons.ui-layouts.com`.

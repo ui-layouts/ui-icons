@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs><path id="sheet" d="m16 126 84-82-1 51 133-2-1 60-131 2-1 52z"/></defs>
+  <use href="#sheet" fill="#974632" transform="translate(6 7)"/>
+  <use href="#sheet" fill="#e8a059" transform="translate(3 4)"/>
+  <use href="#sheet" fill="#ffb265"/>
+  <path d="m16 126 83 81 1-52 131-2 1-29-133 4z" fill="#ed884c"/>
+  <path d="m16 126 84-82-12 70z" fill="#ffd49b"/>
+</svg>

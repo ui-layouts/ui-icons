@@ -1,5 +1,4 @@
 export function mountSounds(signal: AbortSignal) {
-  const enableButton = document.querySelector<HTMLButtonElement>('#enableSound')!;
   let context: AudioContext | undefined;
   let loading: Promise<AudioBuffer> | undefined;
   let nextTick = 0;
@@ -17,9 +16,6 @@ export function mountSounds(signal: AbortSignal) {
   function getContext() {
     if (!context && typeof AudioContext !== 'undefined') {
       context = new AudioContext({ latencyHint: 'interactive' });
-      context.onstatechange = () => {
-        if (context?.state === 'running') enableButton.hidden = true;
-      };
     }
     return context;
   }
@@ -30,29 +26,23 @@ export function mountSounds(signal: AbortSignal) {
       if (!audio) return;
       if (audio.state !== 'running') await audio.resume();
       await sample(audio);
-      enableButton.hidden = true;
     } catch {
-      enableButton.hidden = false;
+      // Audio is optional when the browser or device blocks playback.
     }
   }
 
   for (const event of ['pointerdown', 'pointerup', 'keydown', 'click']) {
     document.addEventListener(event, e => {
-      if (e.isTrusted && e.target !== enableButton && context?.state !== 'running') void enable();
+      if (e.isTrusted && context?.state !== 'running') void enable();
     }, { capture: true, passive: true, signal });
   }
 
-  enableButton.onclick = async () => {
-    await enable();
-    await playStyleClick();
-  };
 
   async function play(count: number, rate: number, volume: number) {
     try {
       const audio = getContext();
       if (!audio) return;
       if (audio.state !== 'running') {
-        enableButton.hidden = false;
         return;
       }
       const buffer = await sample(audio);
@@ -71,14 +61,13 @@ export function mountSounds(signal: AbortSignal) {
         nextTick += spacing;
       }
     } catch {
-      enableButton.hidden = false;
+      // Audio is optional when the browser or device blocks playback.
     }
   }
 
   function playCenterTicks(count: number) { return play(count, 1.1, 0.8); }
   function playStyleClick() { return play(1, 0.82, 1); }
   return { playCenterTicks, playStyleClick, disposeSounds() {
-    enableButton.onclick = null;
-    if (context) { context.onstatechange = null; void context.close(); }
+    if (context) void context.close();
   } };
 }

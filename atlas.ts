@@ -38,6 +38,16 @@ export function mountGallery(showGroup: (group: string) => void) {
   const listeners = new AbortController();
   const { signal } = listeners;
   const { playCenterTicks, playStyleClick, disposeSounds } = mountSounds(signal);
+  const downloads = el<HTMLDetailsElement>('downloadOptions');
+  document.addEventListener('click', event => {
+    if (event.target instanceof Node && (!downloads.contains(event.target) || event.target instanceof HTMLAnchorElement)) downloads.open = false;
+  }, { signal });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && downloads.open) {
+      downloads.open = false;
+      downloads.querySelector('summary')?.focus();
+    }
+  }, { signal });
   const mixed = mixedCarousel(all);
   const wrap = (i: number,n: number) => ((i % n) + n) % n;
   let items = mixed, position = 0, style: Style = styles[0];
@@ -147,13 +157,8 @@ export function mountGallery(showGroup: (group: string) => void) {
     el('title').classList.toggle('long-name', item.name.length > 22);
     el('title').textContent=item.name;el<HTMLAnchorElement>('download').href=asset(item,style);el<HTMLAnchorElement>('download').download=filename;
     const svgDownload = el<HTMLAnchorElement>('downloadSvg');
-    svgDownload.hidden = style !== 'Black outline';
-    if (!svgDownload.hidden) {
-      svgDownload.href = previewAsset(item,style);
-      svgDownload.download = item.id + '-black-outline.svg';
-    } else {
-      svgDownload.removeAttribute('href');
-    }
+    svgDownload.href = asset(item,style).replace(/\.png$/, '.svg');
+    svgDownload.download = filename.replace(/\.png$/, '.svg');
     swatches.forEach((b,i)=>{const url=previewAsset(item,styles[i]);if(b.querySelector('img')!.getAttribute('src')!==url)b.querySelector('img')!.src=url;b.setAttribute('aria-pressed',String(styles[i]===style));b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
     const index=groupIndex;
     el('priorGroup').title='Previous collection: '+groups[wrap(index-1,groups.length)];
