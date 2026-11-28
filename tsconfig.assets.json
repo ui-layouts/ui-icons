@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "NodeNext", "strict": true,
+    "rootDir": ".", "outDir": ".build", "noEmitOnError": true, "skipLibCheck": true
+  },
+  "include": ["catalog.ts", "scripts/*.ts"]
+}

@@ -55,3 +55,13 @@
 @media(prefers-reduced-motion:reduce){#copy .hi{transition:none}}
 
 #enableSound{position:absolute;z-index:3;top:12px;right:12px;padding:7px 12px;border-radius:8px;background:#f1f1ef;font-size:13px}
+
+.initial-icon{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%);width:min(var(--lane),30vh);height:auto}
+.directory{position:absolute;top:12px;left:12px;z-index:4;font-size:14px}
+.directory summary{cursor:pointer;padding:8px;list-style:none}.directory summary::-webkit-details-marker{display:none}
+.directory nav{display:grid;gap:2px;width:min(250px,85vw);max-height:70vh;overflow:auto;background:white;border:1px solid #dededb;border-radius:10px;padding:10px}
+.directory nav a,.directory strong{padding:5px 8px}.directory strong{margin-top:6px}.directory a:hover,.directory a:focus-visible{background:#f1f1ef}
+main.collection-page{display:block;height:auto;min-height:100vh;overflow:visible;max-width:1180px;margin:auto;padding:64px 20px 32px}
+main.collection-page::before{display:none}.collection-page h1{font:500 clamp(28px,5vw,48px)/1.1 Georgia,serif}
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:20px 12px}
+.icon-grid a{display:grid;justify-items:center;align-content:start;gap:8px;padding:12px;text-align:center}.icon-grid img{object-fit:contain}
