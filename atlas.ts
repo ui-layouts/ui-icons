@@ -1,3 +1,4 @@
+import { slug, asset, previewAsset, iconPath, iconMetadata, imageAlt } from './icon-pages.js';
 import { playCenterTicks, playStyleClick } from './gallery-sounds.js';
 import { catalog, categories, styles, type Icon, type Style } from './catalog.js';
 declare const AtlasCollection: {
@@ -39,20 +40,25 @@ function mixedCarousel(icons: Icon[]) {
 const mixed = mixedCarousel(all);
 const wrap = (i: number,n: number) => ((i % n) + n) % n;
 let items = mixed, position = 0, style: Style = styles[0];
+const initialId = location.pathname.split('/')[1];
+const initialIndex = mixed.findIndex(icon => icon.id === initialId);
+if (initialIndex >= 0) position = initialIndex;
+const requestedStyle = new URLSearchParams(location.search).get('style');
+style = styles.find(value => slug(value) === requestedStyle) ?? styles[0];
+const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!;
+const origin = new URL(canonical.href).origin;
+let initialized = false;
 let frame = 0, dragged = false;
 let start: { id: number; x: number; pos: number; lastX: number; time: number; speed: number } | null = null;
-const slug = (s: string) => s.toLowerCase().replaceAll(' ','-');
 const active = () => items[wrap(Math.round(position),items.length)];
 function moveCarousel(next: number) {
   const crossings = Math.abs(Math.round(next) - Math.round(position));
   position = next;
   if (crossings) playCenterTicks(crossings);
 }
-const asset = (item: Icon,s: Style) => 'assets/'+item.id+'/'+slug(s)+'.png';
 let groupIndex = 0;
 const showGroup = AtlasCollection.mount(el('collection'), groups, value => chooseGroup(groups.indexOf(value)));
 showGroup(groups[groupIndex]);
-const previewAsset = (item: Icon, s: Style) => s === 'Black outline' ? 'assets/'+item.id+'/black-outline.svg' : asset(item,s);
 const sprites = Array.from({length:9}, () => {
   const b = document.createElement('button'); b.className='sprite'; b.tabIndex=-1;
   const img=new Image(); img.alt=''; img.draggable=false; b.append(img); el('orbit').append(b);
@@ -119,12 +125,25 @@ function draw(){
     b.style.left=(width/2+x)+'px'; b.style.top=((upper+lower)/2)+'px';
     b.style.setProperty('--size',size+'px'); b.dataset.offset=String(offset);
     b.setAttribute('aria-label',item.name);
-    const img=b.querySelector('img')!, url=previewAsset(item,style); if(!b.hidden && img.getAttribute('src')!==url)img.src=url;
+    const img=b.querySelector('img')!, url=previewAsset(item,style);
+    img.alt = offset === 0 ? imageAlt(item, style) : ''; if(!b.hidden && img.getAttribute('src')!==url)img.src=url;
   });
 
 }
 function details(){
   const item=active(), filename=item.id+'-'+slug(style)+'.png';
+  if (initialized || initialIndex >= 0) {
+    const path = iconPath(item, style);
+    if (location.pathname + location.search !== path) history.replaceState(history.state, '', path);
+    const meta = iconMetadata(item, origin);
+    document.title = meta.title;
+    canonical.href = meta.url;
+    document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = meta.description;
+    for (const key of ['title','description','image','url'] as const) {
+      document.querySelector<HTMLMetaElement>('meta[property="og:' + key + '"]')!.content = meta[key];
+    }
+    document.querySelector('script[type="application/ld+json"]')!.textContent = JSON.stringify(meta.schema);
+  }
   el('title').classList.toggle('long-name', item.name.length > 22);
   el('title').textContent=item.name;el<HTMLAnchorElement>('download').href=asset(item,style);el<HTMLAnchorElement>('download').download=filename;
   const svgDownload = el<HTMLAnchorElement>('downloadSvg');
@@ -139,7 +158,7 @@ function details(){
   const index=groupIndex;
   el('priorGroup').title='Previous collection: '+groups[wrap(index-1,groups.length)];
   el('nextGroup').title='Next collection: '+groups[wrap(index+1,groups.length)];
-  const registry = new URL('r/', document.baseURI).href;
+  const registry = new URL('/r/', document.baseURI).href;
   const name = item.id + '-' + slug(style);
   el('searchCommand').textContent = 'npx shadcn@latest search "' + registry + 'registry.json" -q "' + item.id + '"';
   el('command').textContent = 'npx shadcn@latest add "' + registry + name + '.json"';
@@ -349,6 +368,8 @@ new ResizeObserver(() => {
   draw();
 }).observe(stage);
 draw();details();
+initialized = true;
+document.querySelector('.initial-icon')?.remove();
 
 const styleStrip = el('styles');
 function updateStyleEdges() {

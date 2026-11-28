@@ -5,17 +5,21 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { catalog, styles } from '../catalog.js';
 
+import { buildPages } from './build-pages.js';
+
+const origin = new URL(process.env.SITE_URL || 'https://3d-icons-4h3b.vercel.app').origin;
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = join(root, 'dist');
 const registry = join(output, 'r');
 await rm(output, { recursive: true, force: true });
 await mkdir(registry, { recursive: true });
-for (const path of ['assets', 'audio', 'vendor', 'index.html', 'atlas.css']) {
+for (const path of ['assets', 'audio', 'vendor', 'atlas.css']) {
   await cp(join(root, path), join(output, path), { recursive: true });
 }
-for (const file of ['atlas.js', 'catalog.js', 'gallery-sounds.js']) {
+for (const file of ['atlas.js', 'catalog.js', 'icon-pages.js', 'gallery-sounds.js']) {
   await cp(join(root, '.build', file), join(output, file));
 }
+await buildPages(output, await readFile(join(root, 'index.html'), 'utf8'), origin);
 const items = [];
 const outlineFiles: Record<string, Uint8Array> = {};
 for (const icon of catalog) {
@@ -42,7 +46,7 @@ for (const icon of catalog) {
 }
 await writeFile(join(registry, 'registry.json'), JSON.stringify({
   $schema: 'https://ui.shadcn.com/schema/registry.json', name: 'emoji-atlas',
-  homepage: 'https://3d-icons-4h3b.vercel.app', items
+  homepage: origin, items
 }));
 await writeFile(join(output, 'black-outline-svg.zip'), zipSync(outlineFiles, { level: 6 }));
 console.log('Built ' + items.length + ' registry items');

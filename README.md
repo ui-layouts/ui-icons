@@ -36,3 +36,15 @@ Flags include all 249 ISO 3166-1 countries and territories, plus additional geog
 The gallery and shadcn registry use scalable SVGs for this style. Select Black outline to download the editable SVG or the matching transparent 256 × 256 PNG. Download the [complete SVG collection](https://3d-icons-4h3b.vercel.app/black-outline-svg.zip) as one ZIP. Copy PNG remains available. The gallery and CLI registry use the same SVG. Each exported SVG lives beside its PNG in the built object directory.
 
 The original collection uses path drawings derived from its colored references. For the expanded collections, the build traces the Clay silhouette, internal color boundaries and modeled creases into editable SVG paths. The outline PNG is rasterized from that SVG. Adapted geographic artwork retains its source and license in the exported files.
+
+## Search and share URLs
+
+The build publishes a page per icon, category and style, plus the homepage. The
+catalog drives the HTML, image previews, directory links and sitemap. For example,
+`/heart-pulse/?style=blueprint` opens the Blueprint artwork and shares the
+canonical page `/heart-pulse/`.
+
+Set the build environment variable `SITE_URL` to the public production origin
+when connecting a custom domain (for example `https://icons.ui-layouts.com`).
+It controls canonical URLs, structured data, social previews, the registry homepage
+and the sitemap. It defaults to the existing production Vercel address.
