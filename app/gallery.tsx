@@ -152,10 +152,7 @@ export function Gallery({ icon }: { icon: Icon }) {
           <div className="logo" aria-hidden="true">
             ✳
           </div>
-          <div className="brand-links"><a href="/">UI Icon</a>
-            <a href="https://github.com/ui-layouts/3d-icons" aria-label="UI Icons on GitHub" className="github-link">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.57.1.78-.25.78-.55v-2.14c-3.18.69-3.85-1.35-3.85-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.54-.29-5.22-1.27-5.22-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.75 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.42-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13v3.15c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>
-            </a></div>
+          <a className="brand-name" href="/">UI Icons</a>
         </header>
         <section
           className="stage"
@@ -304,6 +301,14 @@ export function Gallery({ icon }: { icon: Icon }) {
             <div id="styles" aria-label="Icon styles"></div>
           </div>
         </section>
+        <nav className="project-links" aria-label="Project links">
+            <a href="https://github.com/ui-layouts/3d-icons" aria-label="UI Icons on GitHub" className="github-link">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.57.1.78-.25.78-.55v-2.14c-3.18.69-3.85-1.35-3.85-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.54-.29-5.22-1.27-5.22-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.75 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.42-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13v3.15c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>
+            </a>
+          <a className="pro-link" href="https://pro.ui-layouts.com/blocks" aria-label="Explore UI Layouts Pro">
+            <em>Pro<sup>+</sup></em>
+          </a>
+        </nav>
       </main>
       <dialog id="cliDialog">
         <form method="dialog">

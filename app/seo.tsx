@@ -3,7 +3,7 @@ import { catalog, categories, styles } from "../catalog";
 import { asset } from "../icon-pages";
 
 export const origin = new URL(
-  process.env.SITE_URL || "https://icons.uilabs.com",
+  process.env.SITE_URL || "https://icons.ui-layouts.com",
 ).origin;
 export const home = {
   title: "UI Icons | 3D Icon Library",

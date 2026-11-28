@@ -31,7 +31,7 @@ export function CollectionPage({
   const { label, icons, style, url } = data;
   return (
     <main className="collection-page">
-      <a href="/" aria-label="UI Icons homepage">UI Icon</a>
+      <a href="/" aria-label="UI Icons homepage">UI Icons</a>
       <h1>{label} Icons</h1>
       <JsonLd
         data={{
