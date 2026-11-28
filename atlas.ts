@@ -1,4 +1,4 @@
-import { prepareGalleryAudio, playDragTick, playStyleClick } from './gallery-sounds.js';
+import { prepareGalleryAudio, playCenterTicks, playStyleClick } from './gallery-sounds.js';
 import { catalog, categories, styles, type Icon, type Style } from './catalog.js';
 declare const AtlasCollection: {
   mount(element: HTMLElement, options: string[], onChange: (value: string) => void): (value: string) => void;
@@ -43,6 +43,11 @@ let frame = 0, dragged = false;
 let start: { id: number; x: number; pos: number; lastX: number; time: number; speed: number } | null = null;
 const slug = (s: string) => s.toLowerCase().replaceAll(' ','-');
 const active = () => items[wrap(Math.round(position),items.length)];
+function moveCarousel(next: number) {
+  const crossings = Math.abs(Math.round(next) - Math.round(position));
+  position = next;
+  if (crossings) playCenterTicks(crossings);
+}
 const asset = (item: Icon,s: Style) => 'assets/'+item.id+'/'+slug(s)+'.png';
 let groupIndex = 0;
 const showGroup = AtlasCollection.mount(el('collection'), groups, value => chooseGroup(groups.indexOf(value)));
@@ -67,7 +72,11 @@ const swatches = styles.map(s=>{
   return b;
 });
 function draw(){
-  const stage=el('stage'), w=stage.clientWidth,h=stage.clientHeight;
+  // A wheel gesture alone cannot unlock audio in browsers with autoplay restrictions.
+for (const event of ['pointerdown', 'pointerup', 'keydown', 'click']) {
+  document.addEventListener(event, prepareGalleryAudio, { capture: true, passive: true });
+}
+const stage=el('stage'), w=stage.clientWidth,h=stage.clientHeight;
   const mobile=matchMedia('(max-width:650px)').matches;
   const halfLane=w*(mobile?.22:.13), gap=Math.max(5,w*.008);
   const baseSize=Math.min(2*halfLane-2*gap,h*.54);
@@ -122,18 +131,21 @@ function settle(target: number){
   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:210+Math.min(1,Math.abs(target-from))*100;
   function tick(now: number){
     const progress=duration?Math.min(1,(now-t0)/duration):1;
-    position=target+(from-target)*(1-progress)**3;
+    moveCarousel(target+(from-target)*(1-progress)**3);
     draw();
     if(progress<1) frame=requestAnimationFrame(tick); else details();
   }
   tick(t0);
 }
 function slide(by: number){if(items.length<2)return;settle(Math.round(position)+by)}
-function chooseGroup(index: number){
+function chooseGroup(index: number, sound = true){
+  const previous = active();
   clearTimeout(wheelTimer);cancelAnimationFrame(frame);groupIndex=wrap(index,groups.length);showGroup(groups[groupIndex]);
   items=groupIndex?all.filter(i=>i.categories.includes(groups[groupIndex])):mixed;
   if (['Flags', 'Countries'].includes(groups[groupIndex])) items.sort((a,b)=>a.name.localeCompare(b.name,'en'));
-  position=0;draw();details();
+  position=0;
+  if (sound && active() !== previous) playCenterTicks(1);
+  draw();details();
 }
 el('priorGroup').onclick=()=>chooseGroup(groupIndex-1);
 el('nextGroup').onclick=()=>chooseGroup(groupIndex+1);
@@ -145,7 +157,6 @@ function queueDraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(dra
 stage.onpointerdown=e=>{
   if(items.length<2||e.button!==0||start)return;
   clearTimeout(wheelTimer);cancelAnimationFrame(frame); dragged=false;
-  void prepareGalleryAudio();
   start={id:e.pointerId,x:e.clientX,pos:position,lastX:e.clientX,time:e.timeStamp,speed:0};
   if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId);
 };
@@ -159,14 +170,11 @@ stage.onpointermove=e=>{
   const weight=1-Math.exp(-dt/32);
   start.speed+=(velocity-start.speed)*weight;
   start.lastX=e.clientX;start.time=e.timeStamp;
-  const previousIndex = Math.round(position);
-  position=start.pos-dx/pixelsPerIcon();
-  if (Math.round(position) !== previousIndex) playDragTick();
+  moveCarousel(start.pos-dx/pixelsPerIcon());
   queueDraw();
 };
 function release(e: PointerEvent){
   if(!start||start.id!==e.pointerId)return;
-  if (e.type === 'pointerup' && e.pointerType !== 'mouse') void prepareGalleryAudio();
   if(dragged){
     const speed=e.type==='pointerup'&&e.timeStamp-start.time<80?start.speed:0;
     const travel=Math.max(-1.25,Math.min(1.25,-speed*115/pixelsPerIcon()));
@@ -181,7 +189,7 @@ stage.addEventListener('wheel',e=>{
   e.preventDefault();cancelAnimationFrame(frame);clearTimeout(wheelTimer);
   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   const unit=e.deltaMode===1?16:e.deltaMode===2?stage.clientWidth:1;
-  position+=delta*unit/pixelsPerIcon();queueDraw();
+  moveCarousel(position + delta*unit/pixelsPerIcon());queueDraw();
   wheelTimer=window.setTimeout(()=>settle(Math.round(position)),120);
 },{passive:false});
 let timer = 0;
@@ -215,8 +223,10 @@ function closeSearch(restoreFocus = true) {
   if (restoreFocus) el('find').focus();
 }
 function pickMatch(item: Icon) {
-  if (!items.includes(item)) chooseGroup(0);
+  const previous = active();
+  if (!items.includes(item)) chooseGroup(0, false);
   position = items.indexOf(item);
+  if (item !== previous) playCenterTicks(1);
   draw();
   details();
   closeSearch();

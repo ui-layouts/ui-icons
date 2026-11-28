@@ -1,6 +1,6 @@
 // Share one audio context across gestures. Browsers may suspend it until user activation.
 let audio: AudioContext | undefined;
-let lastTick = -Infinity;
+let nextTickTime = 0;
 
 export async function prepareGalleryAudio() {
   if (typeof AudioContext === 'undefined') return;
@@ -13,8 +13,7 @@ export async function prepareGalleryAudio() {
   }
 }
 
-function click(context: AudioContext, pitch: number, duration: number, volume: number) {
-  const now = context.currentTime;
+function click(context: AudioContext, pitch: number, duration: number, volume: number, now = context.currentTime) {
   const tone = context.createOscillator();
   const envelope = context.createGain();
   tone.type = 'triangle';
@@ -32,12 +31,17 @@ function click(context: AudioContext, pitch: number, duration: number, volume: n
   tone.stop(now + duration);
 }
 
-export function playDragTick() {
-  if (!audio || audio.state !== 'running') return;
-  // Coalesce fast sweeps and jitter at an icon boundary.
-  if (audio.currentTime - lastTick < 0.035) return;
-  lastTick = audio.currentTime;
-  click(audio, 1300, 0.022, 0.075);
+export async function playCenterTicks(count: number) {
+  // Avoid queuing old scroll sounds while autoplay is blocked.
+  const requestedAt = performance.now();
+  const context = audio?.state === 'running' ? audio : await prepareGalleryAudio();
+  if (!context || context.state !== 'running' || performance.now() - requestedAt > 120) return;
+  const spacing = Math.min(0.016, 0.045 / count);
+  nextTickTime = Math.max(nextTickTime, context.currentTime);
+  for (let i = 0; i < count; i++) {
+    click(context, 1300, 0.018, 0.075, nextTickTime);
+    nextTickTime += spacing;
+  }
 }
 
 export async function playStyleClick() {
