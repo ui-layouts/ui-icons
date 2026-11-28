@@ -8,7 +8,7 @@ With Node.js 22 or newer, run `npm ci`, then `npm run build`, then `python -m ht
 
 ## Files
 
-The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm install` and `npm run build` from `components/`. Deploy the generated `dist/` directory to any static HTTPS host. The deployed PNGs are in `dist/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build uses supplied PNG artwork first and renders other variants from pinned vector sources. The object and style index is in `catalog.js`.
+The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm install` and `npm run build` from `components/`. Deploy the generated `dist/` directory to any static HTTPS host. The deployed PNGs are in `dist/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build uses the illustrated style sets and renders additional variants from each subject’s Clay composition. The object and style index is in `catalog.js`.
 
 The original collection’s clay icons come from its illustrated sheets. Liquid glass, risograph, cut paper, and blueprint use the camera studies as visual references. Anime uses hand-painted colors and cel shading.
 
@@ -27,10 +27,10 @@ Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original tra
 
 ### Expanded collections
 
-Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The shovel, play button, fireworks, scarf, paintbrush and toothbrush have separately illustrated Clay, Blueprint and Embroidery variants. Every non-flag subject has its own illustrated Clay PNG. Geographic flags use a sculpted clay flag miniature with each region’s design mapped onto the banner. The shared renderer uses navy fills and drafting lines for Blueprint, and directional thread and stitched borders for Embroidery.
+Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The shovel, play button, fireworks, scarf, paintbrush and toothbrush have separately illustrated Clay, Blueprint and Embroidery variants. Every non-flag subject has its own illustrated Clay PNG. Geographic flags use a sculpted clay flag miniature with each region’s design mapped onto the banner. Each generated style uses the same Clay silhouette, including the flagpole and base. The build renders the material, lighting, color separations, pixel grid, or stitches for the selected style before publishing the static assets.
 
 ### Black outline
 
 The gallery and shadcn registry use scalable SVGs for this style. Select Black outline to download the editable SVG or the matching transparent 256 × 256 PNG. Download the [complete SVG collection](https://3d-icons-4h3b.vercel.app/black-outline-svg.zip) as one ZIP. Copy PNG remains available. The gallery and CLI registry use the same SVG. Each exported SVG lives beside its PNG in the built object directory.
 
-The original collection uses path drawings derived from the colored icon references. Expanded emoji use OpenMoji’s vector linework with additional paths for visible color boundaries where needed. Flags include interior details as SVG paths. The additional detailed drawings live in `art/outlines/`. Adapted third-party artwork retains its source and license in the exported files.
+The original collection uses path drawings derived from its colored references. For the expanded collections, the build traces the Clay silhouette, internal color boundaries and modeled creases into editable SVG paths. The outline PNG is rasterized from that SVG. Adapted geographic artwork retains its source and license in the exported files.

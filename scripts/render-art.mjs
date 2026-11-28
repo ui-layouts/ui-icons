@@ -1,5 +1,5 @@
 import { renderClayFlag } from './clay-flag.mjs';
-import { prepareSurface, renderSurface } from './material-surfaces.mjs';
+import { analyzeShape, outlineSVG, renderStyle } from './shape-materials.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
@@ -20,9 +20,6 @@ function svgFrame(source, flag, credit, padded = false) {
   const border = square ? '<rect x="45" y="45" width="166" height="166" fill="none" stroke="#303743" stroke-opacity=".28"/>' : flag && !source.includes('flag-icons-np') ? '<rect x="18" y="45.5" width="220" height="165" fill="none" stroke="#303743" stroke-opacity=".28" stroke-width="1.5"/>' : '';
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>' + xml(credit) + '</metadata>' + nested + border + '</svg>';
 }
-
-const outlineDirectory = new URL('../art/outlines/', import.meta.url);
-const detailedOutlines = new Set(await readdir(outlineDirectory));
 
 function chunk(type, bytes) {
   const data = Buffer.concat([Buffer.from(type), bytes]);
@@ -45,44 +42,6 @@ function encode(pixels, credit) {
   const notice=Buffer.concat([Buffer.from('Attribution\0\0\0\0\0'),Buffer.from(credit)]);
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('iTXt',notice),chunk('IDAT',deflateSync(scan,{level:5})),chunk('IEND',Buffer.alloc(0))]);
 }
-
-const clamp = v => Math.min(255,Math.max(0,Math.round(v)));
-function renderMaterial(original, style) {
-  const out=Buffer.alloc(original.length);
-  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
-    const dst=y*stride+x*4;
-    const pixelStyle=style==='Pixel art';
-    const i=pixelStyle ? (y-y%5+2>255?255:y-y%5+2)*stride+Math.min(255,x-x%5+2)*4 : dst;
-    const a=original[i+3]; if(!a) continue;
-    let r=original[i],g=original[i+1],b=original[i+2];
-    const upper=Math.max(0,y-3)*stride+Math.max(0,x-3)*4;
-    const lower=Math.min(255,y+3)*stride+Math.min(255,x+3)*4;
-    const value=(index)=>(original[index]+2*original[index+1]+original[index+2])*0.25;
-    const relief=(value(lower)-value(upper))*0.27+(original[lower+3]-original[upper+3])*0.22;
-    const lum=(r+g*2+b)*0.25;
-    let gain=1, light=0;
-    switch(style){
-      case 'Liquid glass': {
-        const glint=Math.max(0,1-Math.abs(y+x*.22-91)/22);
-        light=relief*1.5+glint*56+(y<85?11:0);gain=.9;break;
-      }
-      case 'Anime':
-        gain=lum<95?.82:1.06;light=relief>12?17:relief< -12?-16:0;break;
-      case 'Risograph': {
-        const dot=((x+2*y)%7)<2;
-        r=r*.87+30;g=g*.87+15;b=b*.85+26;gain=dot?.83:1;break;
-      }
-      case 'Cut paper':
-        light=relief< -8?-25:relief>8?14:2;break;
-      case 'Pixel art':
-        r=Math.round(r/12)*12;g=Math.round(g/12)*12;b=Math.round(b/12)*12;break;
-      default: throw new Error('Unknown material '+style);
-    }
-    out[dst]=clamp(r*gain+light);out[dst+1]=clamp(g*gain+light);out[dst+2]=clamp(b*gain+light);out[dst+3]=a;
-  }
-  return out;
-}
-
 
 // resvg exposes premultiplied color channels. PNG stores straight alpha.
 function straightPixels(svg) {
@@ -107,13 +66,12 @@ function touchesMargin(pixels) {
   return false;
 }
 
-export async function renderArt(root, output, icon, styles) {
+async function flagArtwork(root, icon) {
   const [kind,key]=icon.art.split(':');
-  let source, outline, credit;
+  let source, credit;
   if(kind==='emoji'){
     const dir=join(root,'node_modules/openmoji');
     source=await readFile(join(dir,'color/svg',key+'.svg'),'utf8');
-    outline=await readFile(join(dir,'black/svg',key+'.svg'),'utf8');
     credit='OpenMoji ('+(authors.get(key)||'OpenMoji contributors')+'), https://openmoji.org/, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Adapted framing and material treatments.';
   } else if(kind==='flag'){
     source=await readFile(join(root,'node_modules/flag-icons/flags',['ch','va'].includes(key)?'1x1':'4x3',key+'.svg'),'utf8');
@@ -134,36 +92,39 @@ export async function renderArt(root, output, icon, styles) {
   // Some source drawings extend to the outermost pixels of their nominal viewBox.
   const padded = kind === 'emoji' && touchesMargin(raw);
   if (padded) raw = straightPixels(svgFrame(source, false, credit, true));
+  return { rgba: renderClayFlag(raw), credit };
+}
+
+export async function renderArt(root, output, icon, styles) {
   const folder=join(output,'assets',icon.id);
   await mkdir(folder,{recursive:true});
-  // Source PNGs are copied to dist by the registry build before this pass.
-  const illustrated = new Set(await readdir(join(root,'assets',icon.id)).catch(error => {
-    if (error.code === 'ENOENT') return [];
+  const files=new Set(await readdir(join(root,'assets',icon.id)).catch(error=>{
+    if(error.code==='ENOENT')return [];
     throw error;
   }));
-  let surface;
+  const geographic=icon.categories.includes('Flags');
+  let rgba,credit='Emoji Atlas. Material study from the original Clay illustration.';
+  if(files.has('clay.png')){
+    const png=await readFile(join(root,'assets',icon.id,'clay.png'));
+    rgba=straightPixels('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><image width="256" height="256" href="data:image/png;base64,'+png.toString('base64')+'"/></svg>');
+    if(icon.id==='bangladesh-flag')credit='flag-icons. '+flagLicense;
+  } else {
+    if(!geographic)throw new Error('Missing Clay illustration for '+icon.id);
+    ({rgba,credit}=await flagArtwork(root, icon));
+    await writeFile(join(folder,'clay.png'),encode(rgba,credit));
+  }
+  const shape=analyzeShape(rgba);
   for(const style of styles){
-    if (illustrated.has(styleslug(style)+'.png')) continue;
+    if(style==='Clay')continue;
+    if (!geographic && files.has(styleslug(style)+'.png')) continue;
     const path=join(folder,styleslug(style));
     let pixels;
     if(style==='Black outline'){
-      const file = icon.id + '.svg';
-      const svg = !padded && detailedOutlines.has(file)
-        ? await readFile(new URL(file, outlineDirectory), 'utf8')
-        : svgFrame(outline, false, credit, padded);
+      const svg=outlineSVG(shape,xml(credit));
       await writeFile(path+'.svg',svg);
       pixels=straightPixels(svg);
-    } else if (style === 'Clay') {
-      if (!icon.categories.includes('Flags')) throw new Error('Missing illustrated Clay asset for ' + icon.id);
-      pixels = renderClayFlag(raw);
-    } else if (['Blueprint','Embroidery'].includes(style)) {
-      if (!surface) {
-        const colorLayers = kind==='emoji' ? source.replace(/(<g\s+id="line")/, '$1 display="none"') : source;
-        const pigment = colorLayers===source ? raw : straightPixels(svgFrame(colorLayers,false,credit,padded));
-        surface = prepareSurface(raw,pigment,kind==='flag');
-      }
-      pixels=renderSurface(surface,style);
-    } else pixels=renderMaterial(raw,style);
+    } else pixels=renderStyle(shape,style,geographic);
     await writeFile(path+'.png',encode(pixels,credit));
   }
 }
+

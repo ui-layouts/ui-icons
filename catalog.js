@@ -173,7 +173,7 @@ const catalog = [
   {"id":"chopping-board","name":"Chopping board","collection":"Kitchen","categories":["Objects"]},
   {"id":"measuring-jug","name":"Measuring jug","collection":"Kitchen","categories":["Objects"]},
   {"id":"pepper-mill","name":"Pepper mill","collection":"Kitchen","categories":["Objects"]},
-  {"id":"bangladesh-flag","name":"Bangladesh flag","collection":"Flags","categories":["Flags","Countries"],"region":"BD","alpha3":"BGD","countryNames":["Bangladesh","People's Republic of Bangladesh"]},
+  {"id":"bangladesh-flag","art":"flag:bd","name":"Bangladesh flag","collection":"Flags","categories":["Flags","Countries"],"region":"BD","alpha3":"BGD","countryNames":["Bangladesh","People's Republic of Bangladesh"]},
   {"id":"heart-pulse","name":"Heart pulse","collection":"Health & Wellness","categories":["Health & Wellness"]},
   {"id":"magic-wand","name":"Magic wand","collection":"Fantasy & Imagination","categories":["Fantasy & Imagination"]},
   {"id":"cursor-arrow","name":"Cursor arrow","collection":"Interface & Symbols","categories":["Interface & Symbols"]},
