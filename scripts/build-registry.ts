@@ -1,6 +1,6 @@
 import { zipSync } from 'fflate';
 import { renderArt } from './render-art.js';
-import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rm, readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { catalog, styles } from '../catalog.js';
@@ -19,6 +19,7 @@ const items = [];
 const outlineFiles: Record<string, Uint8Array> = {};
 for (const icon of catalog) {
   if (icon.art) await renderArt(root, output, icon, styles);
+  const artwork = new Set(await readdir(join(output, 'assets', icon.id)));
   for (const style of styles) {
     const variant = style.toLowerCase().replaceAll(' ', '-');
     const name = icon.id + '-' + variant;
@@ -29,7 +30,9 @@ for (const icon of catalog) {
     };
     const file = join(output, 'assets', icon.id, variant);
     // Registry files carry text. Embed the original PNG in a portable image file.
-    const svg = variant === 'black-outline' ? await readFile(file + '.svg', 'utf8') : '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256"><image width="256" height="256" xlink:href="data:image/png;base64,' + (await readFile(file + '.png')).toString('base64') + '"/></svg>\n';
+    const hasVector = artwork.has(variant + '.svg');
+    const svg = hasVector ? await readFile(file + '.svg', 'utf8') : '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256"><image width="256" height="256" xlink:href="data:image/png;base64,' + (await readFile(file + '.png')).toString('base64') + '"/></svg>\n';
+    if (!hasVector) await writeFile(file + '.svg', svg);
     if (variant === 'black-outline') outlineFiles[icon.id + '.svg'] = Buffer.from(svg);
     const target = 'public/icons/' + name + '.svg';
     await writeFile(join(registry, name + '.json'), JSON.stringify({

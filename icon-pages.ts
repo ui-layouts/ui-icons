@@ -11,7 +11,7 @@ export const imageAlt = (icon: Icon, style: Style) => icon.name + ' icon in ' + 
 export function iconMetadata(icon: Icon, origin: string) {
   const title = icon.name + ' Icon in ' + styles.length + ' Styles | UI Icons';
   const description = 'Explore the ' + icon.name + ' icon in ' + styles.join(', ') +
-    '. Download a transparent 256 × 256 PNG or the Black outline SVG.';
+    '. Download the selected style as a transparent PNG or SVG.';
   const url = origin + iconPath(icon);
   const image = origin + asset(icon, styles[0]);
   const schema = {

@@ -1,6 +1,6 @@
 # UI Icons
 
-744 subjects across 23 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the PNG, copy it, or copy its shadcn CLI search or install command.
+744 subjects across 23 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the selected style as PNG or SVG, copy the PNG, or copy its shadcn CLI search or install command.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ npx shadcn@latest search "https://icons.ui-layouts.com/r/registry.json" -q camer
 npx shadcn@latest add "https://icons.ui-layouts.com/r/camera-clay.json"
 ```
 
-Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original transparent PNG so it works offline. The gallery download still provides the original PNG.
+Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original transparent PNG so it works offline. The download menu offers PNG and SVG for every style. The Black outline collection and the Anime, Risograph and Cut paper left arrows have vector paths. Other SVGs embed the transparent PNG.
 
 ### Expanded collections
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <path id="arrow" d="M12 128 99 43l1 51 132-1 1 67-132 1 1 50z"/>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><circle cx="2" cy="2" r="1.15" fill="#a03948"/></pattern>
+    <clipPath id="clip"><use href="#arrow"/></clipPath>
+  </defs>
+  <use href="#arrow" transform="translate(5 4)" fill="#295d77"/>
+  <use href="#arrow" fill="#ff8856"/>
+  <g clip-path="url(#clip)"><path d="m1 129 105 59 141-59v94H0z" fill="url(#dots)"/><path d="M80 52h151v47L37 126z" fill="#ffa36d"/></g>
+</svg>
