@@ -47,6 +47,7 @@ export function renderClayFlag(texture: Uint8Array) {
   const ratio=Math.min(1,(right-left+1)/(last-first+1)/1.45);
   const shift=Math.round((clothRight-clothLeft)*(1-ratio)/2);
   const out=Buffer.alloc(size*size*4);
+  const banner = new Uint8Array(size*size);
   for(let p=0;p<size*size;p++){
     const x=p%size,y=Math.floor(p/size),local=x-shift;
     const standPixel=y*size+local;
@@ -65,6 +66,7 @@ export function renderClayFlag(texture: Uint8Array) {
     const light=Math.min(1.30,Math.max(.35,(model[i+1]*.7+model[i+2]*.3)/151));
     for(let k=0;k<3;k++)out[j+k]=Math.min(255,(c[k]*.93+[18,15,12][k])*light+Math.max(0,light-1)*36);
     out[j+3]=Math.round(model[i+3]*c[3]);
+    banner[p] = 1;
   }
-  return out;
+  return { rgba: out, banner };
 }

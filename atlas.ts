@@ -57,11 +57,36 @@ const swatches = styles.map(s=>{
   const img=new Image(); img.alt=''; b.append(img,document.createTextNode(s));
   b.onclick=()=>{if(style===s)return;style=s; draw(); details()}; el('styles').append(b); return b;
 });
+const tracks = document.querySelector<SVGSVGElement>('.tracks')!;
+const trackFill = tracks.querySelector('path[fill]')!;
+const trackEdges = tracks.querySelector('path[stroke]')!;
+const laneClip = tracks.querySelector('rect')!;
+
+function measureTrack() {
+  const { clientWidth: width, clientHeight: height } = el('stage');
+  const lane = el('styles').parentElement!.offsetWidth;
+  const depth = Math.min(.55 * height, .52 * width);
+  const bottom = .92 * height, top = bottom - depth;
+  // A narrow screen shows a centered slice of the desktop arc.
+  const desktopWidth = Math.max(width, 1.9 * height, 1200);
+  const visible = width / desktopWidth;
+  const upperRise = .686 * height * visible ** 2, lowerRise = .74 * height * visible ** 2;
+  const upper = `M0 ${top - upperRise} Q${width/2} ${top + upperRise} ${width} ${top - upperRise}`;
+  const lower = `M0 ${bottom - lowerRise} Q${width/2} ${bottom + lowerRise} ${width} ${bottom - lowerRise}`;
+  trackFill.setAttribute('d', upper + ` L${width} ${bottom - lowerRise} Q${width/2} ${bottom + lowerRise} 0 ${bottom - lowerRise} Z`);
+  trackEdges.setAttribute('d', upper + ' ' + lower);
+  tracks.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  laneClip.setAttribute('x', String((width - lane) / 2));
+  laneClip.setAttribute('width', String(lane));
+  laneClip.setAttribute('height', String(height));
+  return { width, lane, top, bottom, upperRise, lowerRise, depth };
+}
+
+let track = measureTrack();
 function draw(){
-  const stage=el('stage'), w=stage.clientWidth,h=stage.clientHeight;
-  const mobile=matchMedia('(max-width:650px)').matches;
-  const halfLane=w*(mobile?.22:.13), gap=Math.max(5,w*.008);
-  const baseSize=Math.min(2*halfLane-2*gap,h*.54);
+  const { width, lane, top, bottom, upperRise, lowerRise, depth } = track;
+  const halfLane = lane / 2, gap = Math.max(5, width * .008);
+  const baseSize = Math.min(lane - 2 * gap, depth * .98);
   sprites.forEach((b,i)=>{
     // Keep the same DOM image under the pointer as the nearest index changes.
     const center=Math.round(position);
@@ -70,23 +95,23 @@ function draw(){
     const item=items[wrap(index,items.length)];
     const first=halfLane+gap+baseSize/(2*1.48);
     const x=Math.sign(delta)*first*(-Math.expm1(-.43*distance))/(-Math.expm1(-.43));
-    const t=.5+x/w, bend=2*t*(1-t);
-    // Evaluate both SVG quadratics at the same horizontal coordinate.
-    const upper=-158+686*bend, lower=90+740*bend;
-    const slope=(1426*(1-2*t))*h/(500*w);
-    const thickness=(lower-upper)*h/500/Math.hypot(1,slope);
+    const offsetRatio = 2 * x / width;
+    const upper = top - upperRise * offsetRatio ** 2;
+    const lower = bottom - lowerRise * offsetRatio ** 2;
+    const slope = -2 * (upperRise + lowerRise) * offsetRatio / width;
+    const thickness = (lower - upper) / Math.hypot(1, slope);
     const size=Math.min(baseSize/(1+.48*distance),thickness*.96);
     b.hidden=offset < -Math.floor((items.length-1)/2) || offset > Math.floor(items.length/2);
-    b.style.left=(t*100)+'%'; b.style.top=((upper+lower)/10)+'%';
+    b.style.left=(width/2+x)+'px'; b.style.top=((upper+lower)/2)+'px';
     b.style.setProperty('--size',size+'px'); b.dataset.offset=String(offset);
     b.setAttribute('aria-label',item.name);
     const img=b.querySelector('img')!, url=previewAsset(item,style); if(!b.hidden && img.getAttribute('src')!==url)img.src=url;
   });
-  el('stage').querySelector('rect')!.setAttribute('x',mobile?'280':'370');
-  el('stage').querySelector('rect')!.setAttribute('width',mobile?'440':'260');
+
 }
 function details(){
   const item=active(), filename=item.id+'-'+slug(style)+'.png';
+  el('title').classList.toggle('long-name', item.name.length > 22);
   el('title').textContent=item.name;el<HTMLAnchorElement>('download').href=asset(item,style);el<HTMLAnchorElement>('download').download=filename;
   const svgDownload = el<HTMLAnchorElement>('downloadSvg');
   svgDownload.hidden = style !== 'Black outline';
@@ -171,17 +196,44 @@ stage.addEventListener('wheel',e=>{
   position+=delta*unit/pixelsPerIcon();queueDraw();
   wheelTimer=window.setTimeout(()=>settle(Math.round(position)),120);
 },{passive:false});
-let timer = 0;
-function toast(s: string){clearTimeout(timer);el('status').textContent=s;timer=window.setTimeout(()=>el('status').textContent='',2200)}
-el('copy').onclick=async()=>{try{const blob=fetch(el<HTMLAnchorElement>('download').href).then(r=>{if(!r.ok)throw Error();return r.blob()});
- await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('PNG copied')}catch{toast('Clipboard unavailable. Use Download PNG.')}};
+const copyButton = el('copy');
+const copyStatus = el('status');
+let copyReset = 0;
+let copyAttempt = 0;
+function clearCopyFeedback() {
+  clearTimeout(copyReset);
+  copyButton.classList.remove('copied');
+  copyStatus.textContent = '';
+  copyStatus.classList.remove('copy-error');
+}
+copyButton.onclick = async () => {
+  const attempt = ++copyAttempt;
+  clearCopyFeedback();
+  try {
+    const blob = fetch(el<HTMLAnchorElement>('download').href).then(response => {
+      if (!response.ok) throw new Error('Image unavailable');
+      return response.blob();
+    });
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    if (attempt !== copyAttempt) return;
+    copyButton.classList.add('copied');
+    copyStatus.textContent = 'PNG copied';
+    copyReset = window.setTimeout(clearCopyFeedback, 1600);
+  } catch {
+    if (attempt !== copyAttempt) return;
+    copyStatus.classList.add('copy-error');
+    copyStatus.textContent = 'Copy unavailable. Use Download PNG.';
+    copyReset = window.setTimeout(clearCopyFeedback, 3500);
+  }
+};
 el('cli').onclick=()=>el<HTMLDialogElement>('cliDialog').showModal();
 for (const [button, code] of [['copyCommand', 'command'], ['copySearch', 'searchCommand']]) {
   el(button).onclick = async () => {
     try {
       await navigator.clipboard.writeText(el(code).textContent ?? '');
       el<HTMLDialogElement>('cliDialog').close();
-      toast('CLI command copied');
+      clearCopyFeedback();
+      copyStatus.textContent = 'CLI command copied';
     } catch {
       const range = document.createRange();
       range.selectNodeContents(el(code));
@@ -273,7 +325,11 @@ document.addEventListener('pointerdown', e => {
 searchBox.addEventListener('focusout', e => {
   if (!searchBox.hidden && e.relatedTarget instanceof Node && !searchBox.contains(e.relatedTarget)) closeSearch(false);
 });
-new ResizeObserver(draw).observe(stage);draw();details();
+new ResizeObserver(() => {
+  track = measureTrack();
+  draw();
+}).observe(stage);
+draw();details();
 
 const styleStrip = el('styles');
 function updateStyleEdges() {
