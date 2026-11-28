@@ -10,7 +10,7 @@ const output = join(root, 'dist');
 const registry = join(output, 'r');
 await rm(output, { recursive: true, force: true });
 await mkdir(registry, { recursive: true });
-for (const path of ['assets', 'vendor', 'index.html', 'atlas.css']) {
+for (const path of ['assets', 'audio', 'vendor', 'index.html', 'atlas.css']) {
   await cp(join(root, path), join(output, path), { recursive: true });
 }
 for (const file of ['atlas.js', 'catalog.js', 'gallery-sounds.js']) {

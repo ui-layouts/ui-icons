@@ -1,52 +1,78 @@
-// Share one audio context across gestures. Browsers may suspend it until user activation.
-let audio: AudioContext | undefined;
-let nextTickTime = 0;
+const enableButton = document.querySelector<HTMLButtonElement>('#enableSound')!;
+let context: AudioContext | undefined;
+let loading: Promise<AudioBuffer> | undefined;
+let nextTick = 0;
 
-export async function prepareGalleryAudio() {
-  if (typeof AudioContext === 'undefined') return;
+function sample(audio: AudioContext) {
+  loading ??= fetch(new URL('./audio/mechanical-click.wav', import.meta.url))
+    .then(async response => {
+      if (!response.ok) throw new Error('Click sample unavailable');
+      return audio.decodeAudioData(await response.arrayBuffer());
+    })
+    .catch(error => { loading = undefined; throw error; });
+  return loading;
+}
+
+function getContext() {
+  if (!context && typeof AudioContext !== 'undefined') {
+    context = new AudioContext({ latencyHint: 'interactive' });
+    context.onstatechange = () => {
+      if (context?.state === 'running') enableButton.hidden = true;
+    };
+  }
+  return context;
+}
+
+async function enable() {
   try {
-    audio ??= new AudioContext({ latencyHint: 'interactive' });
+    const audio = getContext();
+    if (!audio) return;
     if (audio.state !== 'running') await audio.resume();
-    return audio;
+    await sample(audio);
+    enableButton.hidden = true;
   } catch {
-    // The gallery remains usable when the browser disallows audio.
+    enableButton.hidden = false;
   }
 }
 
-function click(context: AudioContext, pitch: number, duration: number, volume: number, now = context.currentTime) {
-  const tone = context.createOscillator();
-  const envelope = context.createGain();
-  tone.type = 'triangle';
-  tone.frequency.setValueAtTime(pitch, now);
-  tone.frequency.exponentialRampToValueAtTime(pitch * 0.4, now + duration);
-  envelope.gain.setValueAtTime(0.0001, now);
-  envelope.gain.exponentialRampToValueAtTime(volume, now + 0.002);
-  envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-  tone.connect(envelope).connect(context.destination);
-  tone.onended = () => {
-    tone.disconnect();
-    envelope.disconnect();
-  };
-  tone.start(now);
-  tone.stop(now + duration);
+for (const event of ['pointerdown', 'pointerup', 'keydown', 'click']) {
+  document.addEventListener(event, e => {
+    if (e.isTrusted && e.target !== enableButton && context?.state !== 'running') void enable();
+  }, { capture: true, passive: true });
 }
 
-export async function playCenterTicks(count: number) {
-  // Avoid queuing old scroll sounds while autoplay is blocked.
-  const requestedAt = performance.now();
-  const context = audio?.state === 'running' ? audio : await prepareGalleryAudio();
-  if (!context || context.state !== 'running' || performance.now() - requestedAt > 120) return;
-  const spacing = Math.min(0.016, 0.045 / count);
-  nextTickTime = Math.max(nextTickTime, context.currentTime);
-  for (let i = 0; i < count; i++) {
-    click(context, 1300, 0.018, 0.075, nextTickTime);
-    nextTickTime += spacing;
+enableButton.onclick = async () => {
+  await enable();
+  await playStyleClick();
+};
+
+async function play(count: number, rate: number, volume: number) {
+  try {
+    const audio = getContext();
+    if (!audio) return;
+    if (audio.state !== 'running') {
+      enableButton.hidden = false;
+      return;
+    }
+    const buffer = await sample(audio);
+    if (audio.state !== 'running') return;
+    const spacing = Math.min(0.022, 0.07 / count);
+    nextTick = Math.max(audio.currentTime, nextTick);
+    for (let i = 0; i < count; i++) {
+      const source = audio.createBufferSource();
+      const gain = audio.createGain();
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      gain.gain.value = volume;
+      source.connect(gain).connect(audio.destination);
+      source.onended = () => { source.disconnect(); gain.disconnect(); };
+      source.start(nextTick);
+      nextTick += spacing;
+    }
+  } catch {
+    enableButton.hidden = false;
   }
 }
 
-export async function playStyleClick() {
-  const pressedAt = performance.now();
-  const context = await prepareGalleryAudio();
-  // Discard stale cues if the browser deferred playback until a later gesture.
-  if (context && performance.now() - pressedAt < 200) click(context, 820, 0.036, 0.095);
-}
+export function playCenterTicks(count: number) { return play(count, 1.1, 0.8); }
+export function playStyleClick() { return play(1, 0.82, 1); }

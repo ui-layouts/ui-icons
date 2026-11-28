@@ -94,7 +94,7 @@ async function flagArtwork(root: string, icon: Icon) {
   // Some source drawings extend to the outermost pixels of their nominal viewBox.
   const padded = kind === 'emoji' && touchesMargin(raw);
   if (padded) raw = straightPixels(svgFrame(source, false, credit, true));
-  return { rgba: renderClayFlag(raw), credit };
+  return { ...renderClayFlag(raw), credit };
 }
 
 export async function renderArt(root: string, output: string, icon: Icon, styles: readonly Style[]) {
@@ -105,6 +105,7 @@ export async function renderArt(root: string, output: string, icon: Icon, styles
     throw error;
   }));
   const geographic=icon.categories.includes('Flags');
+  let banner: Uint8Array | undefined;
   let rgba,credit='Emoji Atlas. Material study from the original Clay illustration.';
   if(files.has('clay.png')){
     const png=await readFile(join(root,'assets',icon.id,'clay.png'));
@@ -112,7 +113,7 @@ export async function renderArt(root: string, output: string, icon: Icon, styles
     if(icon.id==='bangladesh-flag')credit='flag-icons. '+flagLicense;
   } else {
     if(!geographic)throw new Error('Missing Clay illustration for '+icon.id);
-    ({rgba,credit}=await flagArtwork(root, icon));
+    ({rgba,banner,credit}=await flagArtwork(root, icon));
     await writeFile(join(folder,'clay.png'),encode(rgba,credit));
   }
   const shape=analyzeShape(rgba);
@@ -125,7 +126,7 @@ export async function renderArt(root: string, output: string, icon: Icon, styles
       const svg=outlineSVG(shape,xml(credit));
       await writeFile(path+'.svg',svg);
       pixels=straightPixels(svg);
-    } else pixels=renderStyle(shape,style,geographic);
+    } else pixels=renderStyle(shape,style,geographic,banner);
     await writeFile(path+'.png',encode(pixels,credit));
   }
 }

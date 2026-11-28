@@ -160,9 +160,68 @@ export function outlineSVG({labels,ridges}: Shape,credit: string) {
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>'+credit+'</metadata><g fill="none" stroke="#202124" stroke-linejoin="round" stroke-linecap="round"><g stroke-width="2.5">'+paths(outer)+'</g><g stroke-width="1.25">'+paths(inside)+paths(creases)+'</g></g></svg>';
 }
 
+// The flag design sits beneath one continuous glass surface. Pigment boundaries
+// are printed details, so only the outside silhouette contributes to its bevel.
+function flagGlass(rgba: Uint8Array, banner?: Uint8Array) {
+  const distance = new Float32Array(area);
+  for (let p = 0; p < area; p++) {
+    distance[p] = rgba[p*4+3] > 32 ? size : 0;
+  }
+  for (let p = size+1; p < area-size-1; p++) {
+    distance[p] = Math.min(distance[p], distance[p-1]+1, distance[p-size]+1,
+      distance[p-size-1]+Math.SQRT2, distance[p-size+1]+Math.SQRT2);
+  }
+  for (let p = area-size-2; p > size; p--) {
+    distance[p] = Math.min(distance[p], distance[p+1]+1, distance[p+size]+1,
+      distance[p+size+1]+Math.SQRT2, distance[p+size-1]+Math.SQRT2);
+  }
+
+  const relief = blur(Float32Array.from(distance, d => 8*(1-Math.exp(-d/6))), 1);
+  const out = Buffer.alloc(rgba.length);
+  for (let p = 0; p < area; p++) {
+    const i = p*4, alpha = rgba[i+3];
+    if (!alpha) continue;
+    const x = p%size, y = Math.floor(p/size);
+    const nx = (relief[p-1] - relief[p+1])*.5 || 0;
+    const ny = (relief[p-size] - relief[p+size])*.5 || 0;
+    const rim = clamp(Math.hypot(nx,ny));
+    // Sample the design just inside the curved surface to refract the rim.
+    const sx = clamp(Math.round(x-2*nx),0,size-1);
+    const sy = clamp(Math.round(y-2*ny),0,size-1);
+    const si = (sy*size+sx)*4;
+    const src = rgba[si+3] > 32 ? si : i;
+    const pigment = rgba.subarray(src,src+3);
+    const luminance = luma(pigment[0],pigment[1],pigment[2])/255;
+    // Two reflected studio strips follow the wave and roll over the bevel.
+    const wave = Math.sin(x/24 + y/116);
+    const reflection = x/size + .24*y/size + .052*wave + .21*nx + .14*ny;
+    const strip = (center: number, width: number) => Math.exp(-Math.pow((reflection-center)/width, 2));
+    const edgeFacingLight = clamp(-.8*nx-.75*ny+.2);
+    const edgeGlint = Math.exp(-Math.pow((distance[p]-2.8)/1.1, 2));
+    const reflectedEdge = Math.exp(-Math.pow((nx+.72*ny+.30)/.075, 2));
+    const highlight = .62*strip(.64,.032) + .43*strip(.69,.009) +
+      .15*strip(.92,.1) + .94*edgeGlint*(.48+.52*edgeFacingLight) +
+      .80*reflectedEdge + .45*rim*edgeFacingLight;
+    const absorption = clamp(.02+.07*(1-wave)+.75*rim);
+    // Use clear glass for the pole and cobalt glass for the pedestal.
+    const fitting = banner && !banner[p];
+    const cobalt = fitting && pigment[2] > pigment[0];
+    const clear = fitting && !cobalt;
+    for (let k=0; k<3; k++) {
+      const tint = clear ? [178,209,243][k] : cobalt ? [21,63,176][k] : pigment[k];
+      const body = mix(tint, [198,224,255][k], .07+.11*luminance);
+      const edge = mix(tint*.37,[5,38,113][k],.60);
+      out[i+k] = Math.round(mix(mix(body,edge,absorption),255,clamp(highlight)));
+    }
+    out[i+3] = Math.round(alpha*clamp((clear ? .25 : .84-.37*luminance)+.55*rim+.35*highlight));
+  }
+  return out;
+}
+
 const pixelPalette=[[48,28,67],[88,45,107],[131,73,149],[182,114,177],[75,155,149],[120,207,173],[176,237,199],[236,238,199]];
 
-export function renderStyle(shape: Shape,style: Style,flag=false){
+export function renderStyle(shape: Shape,style: Style,flag=false,banner?: Uint8Array){
+  if (flag && style === 'Liquid glass') return flagGlass(shape.rgba,banner);
   const {rgba,labels,light,distance,palette}=shape, out=Buffer.alloc(rgba.length);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const dst=(y*size+x)*4;
@@ -189,12 +248,12 @@ export function renderStyle(shape: Shape,style: Style,flag=false){
         const softbox=strip(reflectedX+.59*reflectedY+.22,.078)+.82*strip(reflectedY-.52,.043);
         const darkBand=strip(reflectedX-.27,.16)*.72+strip(reflectedY+.40,.10)*.42;
         // Cobalt fittings and clear optical glass have different transmission.
-        const bluePart=flag?0:Math.max(clamp((b-r+8)/65)*clamp((b-g+15)/52),warm?clamp((bright-dark-65)/110)*.84:0);
+        const bluePart=Math.max(clamp((b-r+8)/65)*clamp((b-g+15)/52),warm?clamp((bright-dark-65)/110)*.84:0);
         const cobalt=clamp(bluePart*.62+edge*.78+darkBand*.55);
-        const colored=flag?base:[2,40,167];
-        const body=flag?base.map((ch,k)=>mix(ch,[202,227,255][k],.22)):[196,220,247];
-        color=body.map((ch,k)=>mix(mix(ch,colored[k]*(.67+.30*v),flag?edge*.65:cobalt),255,clamp(softbox+.32*edge*clamp(-normalX-normalY))));
-        alpha*=flag?clamp(.52+.24*edge+.25*softbox+.19*(1-v)):clamp(.30+bluePart*.43+edge*.67+darkBand*.45+softbox*.59);
+        const colored=[2,40,167];
+        const body=[196,220,247];
+        color=body.map((ch,k)=>mix(mix(ch,colored[k]*(.67+.30*v),cobalt),255,clamp(softbox+.32*edge*clamp(-normalX-normalY))));
+        alpha*=clamp(.30+bluePart*.43+edge*.67+darkBand*.45+softbox*.59);
         break;
       }
       case 'Anime':{
