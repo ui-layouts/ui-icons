@@ -1,3 +1,4 @@
+import { prepareGalleryAudio, playDragTick, playStyleClick } from './gallery-sounds.js';
 import { catalog, categories, styles, type Icon, type Style } from './catalog.js';
 declare const AtlasCollection: {
   mount(element: HTMLElement, options: string[], onChange: (value: string) => void): (value: string) => void;
@@ -55,7 +56,15 @@ const sprites = Array.from({length:9}, () => {
 const swatches = styles.map(s=>{
   const b=document.createElement('button'); b.className='swatch';
   const img=new Image(); img.alt=''; b.append(img,document.createTextNode(s));
-  b.onclick=()=>{if(style===s)return;style=s; draw(); details()}; el('styles').append(b); return b;
+  b.onclick = () => {
+    if (style === s) return;
+    style = s;
+    void playStyleClick();
+    draw();
+    details();
+  };
+  el('styles').append(b);
+  return b;
 });
 function draw(){
   const stage=el('stage'), w=stage.clientWidth,h=stage.clientHeight;
@@ -136,6 +145,7 @@ function queueDraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(dra
 stage.onpointerdown=e=>{
   if(items.length<2||e.button!==0||start)return;
   clearTimeout(wheelTimer);cancelAnimationFrame(frame); dragged=false;
+  void prepareGalleryAudio();
   start={id:e.pointerId,x:e.clientX,pos:position,lastX:e.clientX,time:e.timeStamp,speed:0};
   if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId);
 };
@@ -149,11 +159,14 @@ stage.onpointermove=e=>{
   const weight=1-Math.exp(-dt/32);
   start.speed+=(velocity-start.speed)*weight;
   start.lastX=e.clientX;start.time=e.timeStamp;
+  const previousIndex = Math.round(position);
   position=start.pos-dx/pixelsPerIcon();
+  if (Math.round(position) !== previousIndex) playDragTick();
   queueDraw();
 };
 function release(e: PointerEvent){
   if(!start||start.id!==e.pointerId)return;
+  if (e.type === 'pointerup' && e.pointerType !== 'mouse') void prepareGalleryAudio();
   if(dragged){
     const speed=e.type==='pointerup'&&e.timeStamp-start.time<80?start.speed:0;
     const travel=Math.max(-1.25,Math.min(1.25,-speed*115/pixelsPerIcon()));
