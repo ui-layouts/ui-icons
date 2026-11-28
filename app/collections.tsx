@@ -1,7 +1,7 @@
 import { catalog, categories, styles, type Style } from "../catalog";
 import { asset, iconPath, previewAsset, slug } from "../icon-pages";
 import { notFound } from "next/navigation";
-import { Directory, JsonLd, origin } from "./seo";
+import { JsonLd, origin } from "./seo";
 
 export function collection(type: "categories" | "styles", key: string) {
   const labels = type === "categories" ? categories : styles;
@@ -11,7 +11,7 @@ export function collection(type: "categories" | "styles", key: string) {
       ? catalog.filter((icon) => icon.categories.includes(label))
       : catalog;
   const style: Style = styles.find((style) => style === label) ?? styles[0];
-  const title = label + " Icons | UI Layouts";
+  const title = label + " Icons | UI Icons";
   const url = origin + "/" + type + "/" + key + "/";
   return {
     label,
@@ -31,7 +31,7 @@ export function CollectionPage({
   const { label, icons, style, url } = data;
   return (
     <main className="collection-page">
-      <Directory />
+      <a href="/" aria-label="UI Icons homepage">UI Icon</a>
       <h1>{label} Icons</h1>
       <JsonLd
         data={{

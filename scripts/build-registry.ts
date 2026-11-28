@@ -7,7 +7,7 @@ import { catalog, styles } from '../catalog.js';
 
 
 
-const origin = new URL(process.env.SITE_URL || 'https://3d-icons-4h3b.vercel.app').origin;
+const origin = new URL(process.env.SITE_URL || 'https://icons.uilabs.com').origin;
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = join(root, 'public');
 const registry = join(output, 'r');
