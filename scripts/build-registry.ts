@@ -5,21 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { catalog, styles } from '../catalog.js';
 
-import { buildPages } from './build-pages.js';
+
 
 const origin = new URL(process.env.SITE_URL || 'https://3d-icons-4h3b.vercel.app').origin;
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const output = join(root, 'dist');
+const output = join(root, 'public');
 const registry = join(output, 'r');
-await rm(output, { recursive: true, force: true });
+// Clean generated directories only; public may also contain hand-authored files.
+for (const name of ['assets', 'r']) await rm(join(output, name), { recursive: true, force: true });
 await mkdir(registry, { recursive: true });
-for (const path of ['assets', 'audio', 'vendor', 'atlas.css']) {
-  await cp(join(root, path), join(output, path), { recursive: true });
-}
-for (const file of ['atlas.js', 'catalog.js', 'icon-pages.js', 'gallery-sounds.js']) {
-  await cp(join(root, '.build', file), join(output, file));
-}
-await buildPages(output, await readFile(join(root, 'index.html'), 'utf8'), origin);
+for (const name of ['assets', 'audio']) await cp(join(root, name), join(output, name), { recursive: true });
 const items = [];
 const outlineFiles: Record<string, Uint8Array> = {};
 for (const icon of catalog) {

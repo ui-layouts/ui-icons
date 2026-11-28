@@ -1,4 +1,4 @@
-import { styles, type Icon, type Style } from './catalog.js';
+import { styles, type Icon, type Style } from './catalog';
 
 export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
 export const iconPath = (icon: Icon, style: Style = styles[0]) =>
