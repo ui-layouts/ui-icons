@@ -1,1 +1,1 @@
-{"buildCommand":"node scripts/build-registry.mjs","outputDirectory":"dist"}
+{"buildCommand":"npm run build","outputDirectory":"dist"}

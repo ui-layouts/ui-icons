@@ -1,22 +1,23 @@
 import { zipSync } from 'fflate';
-import { renderArt } from './render-art.mjs';
+import { renderArt } from './render-art.js';
 import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { runInNewContext } from 'node:vm';
+import { catalog, styles } from '../catalog.js';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = join(root, 'dist');
 const registry = join(output, 'r');
 await rm(output, { recursive: true, force: true });
 await mkdir(registry, { recursive: true });
-for (const path of ['assets', 'vendor', 'index.html', 'atlas.js', 'atlas.css', 'catalog.js']) {
+for (const path of ['assets', 'vendor', 'index.html', 'atlas.css']) {
   await cp(join(root, path), join(output, path), { recursive: true });
 }
-const source = await readFile(join(root, 'catalog.js'), 'utf8');
-const { catalog, styles } = runInNewContext(source + '\n;({ catalog, styles })');
+for (const file of ['atlas.js', 'catalog.js']) {
+  await cp(join(root, '.build', file), join(output, file));
+}
 const items = [];
-const outlineFiles = {};
+const outlineFiles: Record<string, Uint8Array> = {};
 for (const icon of catalog) {
   if (icon.art) await renderArt(root, output, icon, styles);
   for (const style of styles) {

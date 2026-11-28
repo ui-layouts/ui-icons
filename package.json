@@ -2,12 +2,18 @@
   "name": "emoji-atlas",
   "private": true,
   "scripts": {
-    "build": "node scripts/build-registry.mjs"
+    "build": "tsc && node .build/scripts/build-registry.js",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
     "fflate": "0.8.2",
     "flag-icons": "7.6.0",
     "openmoji": "17.0.0"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
   }
 }

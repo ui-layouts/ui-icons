@@ -1,5 +1,16 @@
-const categories = ["Everyday Life", "Events", "Animals", "Sports", "Countries", "Hobbies", "Nature & Outdoors", "Nature & Plants", "Places & Structures", "Technology & Media", "Vehicles & Transport", "Entertainment & Leisure", "Food & Drink", "Work & Industry", "Space & Science", "Interface & Symbols", "Health & Wellness", "Fashion & Style", "History & Culture", "Fantasy & Imagination", "Flags", "People & Body", "Objects"];
-const catalog = [
+export interface Icon {
+  id: string;
+  name: string;
+  collection: string;
+  categories: string[];
+  art?: string;
+  region?: string;
+  alpha3?: string;
+  countryNames?: string[];
+}
+
+export const categories = ["Everyday Life", "Events", "Animals", "Sports", "Countries", "Hobbies", "Nature & Outdoors", "Nature & Plants", "Places & Structures", "Technology & Media", "Vehicles & Transport", "Entertainment & Leisure", "Food & Drink", "Work & Industry", "Space & Science", "Interface & Symbols", "Health & Wellness", "Fashion & Style", "History & Culture", "Fantasy & Imagination", "Flags", "People & Body", "Objects"];
+export const catalog: Icon[] = [
   {"id":"camera","name":"Camera","collection":"Creative","categories":["Hobbies","Technology & Media"]},
   {"id":"paint-palette","name":"Paint palette","collection":"Creative","categories":["Hobbies"]},
   {"id":"pencil","name":"Pencil","collection":"Creative","categories":["Hobbies"]},
@@ -745,4 +756,5 @@ const catalog = [
   {"id":"transgender-flag","name":"Transgender flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F3-FE0F-200D-26A7-FE0F"},
   {"id":"pirate-flag","name":"Pirate flag","collection":"Flags","categories":["Flags"],"art":"emoji:1F3F4-200D-2620-FE0F"}
 ];
-const styles = ["Clay", "Liquid glass", "Anime", "Risograph", "Cut paper", "Pixel art", "Black outline", "Embroidery", "Blueprint"];
+export const styles = ["Clay", "Liquid glass", "Anime", "Risograph", "Cut paper", "Pixel art", "Black outline", "Embroidery", "Blueprint"] as const;
+export type Style = typeof styles[number];

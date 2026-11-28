@@ -6,9 +6,11 @@
 
 With Node.js 22 or newer, run `npm ci`, then `npm run build`, then `python -m http.server 8000 --directory dist` and open http://localhost:8000. Clipboard image copying needs a supported browser with clipboard permission on localhost or HTTPS. The gallery offers a PNG download when clipboard access fails.
 
+Run `npm run typecheck` to check the gallery, catalog, and registry generator without producing build files.
+
 ## Files
 
-The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm install` and `npm run build` from `components/`. Deploy the generated `dist/` directory to any static HTTPS host. The deployed PNGs are in `dist/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build uses the illustrated style sets and renders additional variants from each subject’s Clay composition. The object and style index is in `catalog.js`.
+The category picker uses Base UI Select. Its browser bundle is included. To rebuild it, run `npm ci` and `npm run build` from `components/`. Deploy the generated `dist/` directory to any static HTTPS host. The deployed PNGs are in `dist/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build uses the illustrated style sets and renders additional variants from each subject’s Clay composition. The object and style index is in `catalog.ts`.
 
 The original collection’s clay icons come from its illustrated sheets. Liquid glass, risograph, cut paper, and blueprint use the camera studies as visual references. Anime uses hand-painted colors and cel shading.
 

@@ -1,7 +1,16 @@
-const el = id => document.getElementById(id);
+import { catalog, categories, styles, type Icon, type Style } from './catalog.js';
+declare const AtlasCollection: {
+  mount(element: HTMLElement, options: string[], onChange: (value: string) => void): (value: string) => void;
+};
+
+function el<T extends HTMLElement = HTMLElement>(id: string): T {
+  const element = document.getElementById(id);
+  if (!element) throw new Error("Missing gallery element: " + id);
+  return element as T;
+}
 const groups = ['All categories', ...categories];
 const all = catalog;
-function shuffled(list) {
+function shuffled<T>(list: T[]) {
   const order = [...list];
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -10,7 +19,7 @@ function shuffled(list) {
   return order;
 }
 
-function mixedCarousel(icons) {
+function mixedCarousel(icons: Icon[]) {
   const flags = shuffled(icons.filter(icon => icon.categories.includes('Flags')));
   const others = shuffled(icons.filter(icon => !icon.categories.includes('Flags')));
   if (!flags.length || !others.length) return shuffled(icons);
@@ -27,15 +36,17 @@ function mixedCarousel(icons) {
 }
 
 const mixed = mixedCarousel(all);
-const wrap = (i,n) => ((i % n) + n) % n;
-let items = mixed, position = 0, style = styles[0], frame, start, dragged;
-const slug = s => s.toLowerCase().replaceAll(' ','-');
+const wrap = (i: number,n: number) => ((i % n) + n) % n;
+let items = mixed, position = 0, style: Style = styles[0];
+let frame = 0, dragged = false;
+let start: { id: number; x: number; pos: number; lastX: number; time: number; speed: number } | null = null;
+const slug = (s: string) => s.toLowerCase().replaceAll(' ','-');
 const active = () => items[wrap(Math.round(position),items.length)];
-const asset = (item,s) => 'assets/'+item.id+'/'+slug(s)+'.png';
+const asset = (item: Icon,s: Style) => 'assets/'+item.id+'/'+slug(s)+'.png';
 let groupIndex = 0;
 const showGroup = AtlasCollection.mount(el('collection'), groups, value => chooseGroup(groups.indexOf(value)));
 showGroup(groups[groupIndex]);
-const previewAsset = (item, s) => s === 'Black outline' ? 'assets/'+item.id+'/black-outline.svg' : asset(item,s);
+const previewAsset = (item: Icon, s: Style) => s === 'Black outline' ? 'assets/'+item.id+'/black-outline.svg' : asset(item,s);
 const sprites = Array.from({length:9}, () => {
   const b = document.createElement('button'); b.className='sprite'; b.tabIndex=-1;
   const img=new Image(); img.alt=''; img.draggable=false; b.append(img); el('orbit').append(b);
@@ -67,17 +78,17 @@ function draw(){
     const size=Math.min(baseSize/(1+.48*distance),thickness*.96);
     b.hidden=offset < -Math.floor((items.length-1)/2) || offset > Math.floor(items.length/2);
     b.style.left=(t*100)+'%'; b.style.top=((upper+lower)/10)+'%';
-    b.style.setProperty('--size',size+'px'); b.dataset.offset=offset;
+    b.style.setProperty('--size',size+'px'); b.dataset.offset=String(offset);
     b.setAttribute('aria-label',item.name);
-    const img=b.firstChild, url=previewAsset(item,style); if(!b.hidden && img.getAttribute('src')!==url)img.src=url;
+    const img=b.querySelector('img')!, url=previewAsset(item,style); if(!b.hidden && img.getAttribute('src')!==url)img.src=url;
   });
-  el('stage').querySelector('rect').setAttribute('x',mobile?'280':'370');
-  el('stage').querySelector('rect').setAttribute('width',mobile?'440':'260');
+  el('stage').querySelector('rect')!.setAttribute('x',mobile?'280':'370');
+  el('stage').querySelector('rect')!.setAttribute('width',mobile?'440':'260');
 }
 function details(){
   const item=active(), filename=item.id+'-'+slug(style)+'.png';
-  el('title').textContent=item.name;el('download').href=asset(item,style);el('download').download=filename;
-  const svgDownload = el('downloadSvg');
+  el('title').textContent=item.name;el<HTMLAnchorElement>('download').href=asset(item,style);el<HTMLAnchorElement>('download').download=filename;
+  const svgDownload = el<HTMLAnchorElement>('downloadSvg');
   svgDownload.hidden = style !== 'Black outline';
   if (!svgDownload.hidden) {
     svgDownload.href = previewAsset(item,style);
@@ -85,7 +96,7 @@ function details(){
   } else {
     svgDownload.removeAttribute('href');
   }
-  swatches.forEach((b,i)=>{const url=previewAsset(item,styles[i]);if(b.firstChild.getAttribute('src')!==url)b.firstChild.src=url;b.setAttribute('aria-pressed',styles[i]===style);b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
+  swatches.forEach((b,i)=>{const url=previewAsset(item,styles[i]);if(b.querySelector('img')!.getAttribute('src')!==url)b.querySelector('img')!.src=url;b.setAttribute('aria-pressed',String(styles[i]===style));b.style.marginTop=Math.max(0,9-Math.abs(i-4)*2)+'px'});
   const index=groupIndex;
   el('priorGroup').title='Previous collection: '+groups[wrap(index-1,groups.length)];
   el('nextGroup').title='Next collection: '+groups[wrap(index+1,groups.length)];
@@ -96,11 +107,11 @@ function details(){
   el('cliInfo').textContent = 'Install public/icons/' + name + '.svg';
 
 }
-function settle(target){
+function settle(target: number){
   cancelAnimationFrame(frame);
   const from=position, t0=performance.now();
   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:210+Math.min(1,Math.abs(target-from))*100;
-  function tick(now){
+  function tick(now: number){
     const progress=duration?Math.min(1,(now-t0)/duration):1;
     position=target+(from-target)*(1-progress)**3;
     draw();
@@ -108,8 +119,8 @@ function settle(target){
   }
   tick(t0);
 }
-function slide(by){if(items.length<2)return;settle(Math.round(position)+by)}
-function chooseGroup(index){
+function slide(by: number){if(items.length<2)return;settle(Math.round(position)+by)}
+function chooseGroup(index: number){
   clearTimeout(wheelTimer);cancelAnimationFrame(frame);groupIndex=wrap(index,groups.length);showGroup(groups[groupIndex]);
   items=groupIndex?all.filter(i=>i.categories.includes(groups[groupIndex])):mixed;
   if (['Flags', 'Countries'].includes(groups[groupIndex])) items.sort((a,b)=>a.name.localeCompare(b.name,'en'));
@@ -126,7 +137,7 @@ stage.onpointerdown=e=>{
   if(items.length<2||e.button!==0||start)return;
   clearTimeout(wheelTimer);cancelAnimationFrame(frame); dragged=false;
   start={id:e.pointerId,x:e.clientX,pos:position,lastX:e.clientX,time:e.timeStamp,speed:0};
-  e.target.setPointerCapture(e.pointerId);
+  if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId);
 };
 stage.onpointermove=e=>{
   if(!start||start.id!==e.pointerId)return;
@@ -141,7 +152,7 @@ stage.onpointermove=e=>{
   position=start.pos-dx/pixelsPerIcon();
   queueDraw();
 };
-function release(e){
+function release(e: PointerEvent){
   if(!start||start.id!==e.pointerId)return;
   if(dragged){
     const speed=e.type==='pointerup'&&e.timeStamp-start.time<80?start.speed:0;
@@ -151,37 +162,37 @@ function release(e){
   start=null;
 }
 stage.onpointerup=release;stage.onpointercancel=release;
-let wheelTimer;
+let wheelTimer = 0;
 stage.addEventListener('wheel',e=>{
   if(items.length<2||e.ctrlKey||start)return;
   e.preventDefault();cancelAnimationFrame(frame);clearTimeout(wheelTimer);
   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   const unit=e.deltaMode===1?16:e.deltaMode===2?stage.clientWidth:1;
   position+=delta*unit/pixelsPerIcon();queueDraw();
-  wheelTimer=setTimeout(()=>settle(Math.round(position)),120);
+  wheelTimer=window.setTimeout(()=>settle(Math.round(position)),120);
 },{passive:false});
-let timer;
-function toast(s){clearTimeout(timer);el('status').textContent=s;timer=setTimeout(()=>el('status').textContent='',2200)}
-el('copy').onclick=async()=>{try{const blob=fetch(el('download').href).then(r=>{if(!r.ok)throw Error();return r.blob()});
+let timer = 0;
+function toast(s: string){clearTimeout(timer);el('status').textContent=s;timer=window.setTimeout(()=>el('status').textContent='',2200)}
+el('copy').onclick=async()=>{try{const blob=fetch(el<HTMLAnchorElement>('download').href).then(r=>{if(!r.ok)throw Error();return r.blob()});
  await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('PNG copied')}catch{toast('Clipboard unavailable. Use Download PNG.')}};
-el('cli').onclick=()=>el('cliDialog').showModal();
+el('cli').onclick=()=>el<HTMLDialogElement>('cliDialog').showModal();
 for (const [button, code] of [['copyCommand', 'command'], ['copySearch', 'searchCommand']]) {
   el(button).onclick = async () => {
     try {
-      await navigator.clipboard.writeText(el(code).textContent);
-      el('cliDialog').close();
+      await navigator.clipboard.writeText(el(code).textContent ?? '');
+      el<HTMLDialogElement>('cliDialog').close();
       toast('CLI command copied');
     } catch {
       const range = document.createRange();
       range.selectNodeContents(el(code));
-      getSelection().removeAllRanges();
-      getSelection().addRange(range);
+      getSelection()?.removeAllRanges();
+      getSelection()?.addRange(range);
     }
   };
 }
-const query = el('query');
+const query = el<HTMLInputElement>('query');
 const searchBox = el('inlineSearch');
-let matches = [], highlighted = -1;
+let matches: Icon[] = [], highlighted = -1;
 
 function closeSearch(restoreFocus = true) {
   searchBox.hidden = true;
@@ -190,14 +201,14 @@ function closeSearch(restoreFocus = true) {
   query.removeAttribute('aria-activedescendant');
   if (restoreFocus) el('find').focus();
 }
-function pickMatch(item) {
+function pickMatch(item: Icon) {
   if (!items.includes(item)) chooseGroup(0);
   position = items.indexOf(item);
   draw();
   details();
   closeSearch();
 }
-function highlight(index) {
+function highlight(index: number) {
   highlighted = index;
   Array.from(el('results').children).forEach((row, i) => {
     row.setAttribute('aria-selected', String(i === index));
@@ -207,14 +218,13 @@ function highlight(index) {
     }
   });
 }
-const searchable = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const countryAliases = { PS:'Palestine', TL:'East Timor', MO:'Macau', SZ:'Swaziland', CD:'DR Congo DRC', CG:'Congo Republic', US:'USA America United States of America', GB:'UK Britain Great Britain', AE:'UAE', KR:'Republic of Korea', KP:'DPRK', TR:'Turkey Türkiye', CI:"Ivory Coast Côte d’Ivoire", CZ:'Czech Republic Czechia', VA:'Vatican City Holy See', MM:'Burma Myanmar' };
-const searchText = new Map(all.map(item=>[item,searchable([item.name,item.collection,...item.categories,item.region,item.alpha3,...(item.countryNames || []),countryAliases[item.region]].filter(Boolean).join(' '))]));
+const searchable = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const countryAliases: Record<string, string> = { PS:'Palestine', TL:'East Timor', MO:'Macau', SZ:'Swaziland', CD:'DR Congo DRC', CG:'Congo Republic', US:'USA America United States of America', GB:'UK Britain Great Britain', AE:'UAE', KR:'Republic of Korea', KP:'DPRK', TR:'Turkey Türkiye', CI:"Ivory Coast Côte d’Ivoire", CZ:'Czech Republic Czechia', VA:'Vatican City Holy See', MM:'Burma Myanmar' };
+const searchText = new Map(all.map(item=>[item,searchable([item.name,item.collection,...item.categories,item.region,item.alpha3,...(item.countryNames || []),item.region && countryAliases[item.region]].filter(Boolean).join(' '))]));
 function suggestions() {
   const term = searchable(query.value.trim());
-  matches = all.filter(item => searchText.get(item).includes(term));
-  const alternateCode = {uk:'gb'};
-  const code = alternateCode[term] || term;
+  matches = all.filter(item => searchText.get(item)?.includes(term));
+  const code = term === 'uk' ? 'gb' : term;
   const exactRegion = /^[a-z]{2,3}$/.test(code)
     ? all.find(item => item.region?.toLowerCase() === code || item.alpha3?.toLowerCase() === code)
     : null;
@@ -258,18 +268,18 @@ query.onkeydown = e => {
   if (e.key === 'Enter') { e.preventDefault(); pickMatch(matches[Math.max(0,highlighted)]); }
 };
 document.addEventListener('pointerdown', e => {
-  if (!searchBox.hidden && !searchBox.contains(e.target)) closeSearch(false);
+  if (!searchBox.hidden && e.target instanceof Node && !searchBox.contains(e.target)) closeSearch(false);
 });
-searchBox.onfocusout = e => {
-  if (!searchBox.hidden && e.relatedTarget && !searchBox.contains(e.relatedTarget)) closeSearch(false);
-};
+searchBox.addEventListener('focusout', e => {
+  if (!searchBox.hidden && e.relatedTarget instanceof Node && !searchBox.contains(e.relatedTarget)) closeSearch(false);
+});
 new ResizeObserver(draw).observe(stage);draw();details();
 
 const styleStrip = el('styles');
 function updateStyleEdges() {
   const remaining = styleStrip.scrollWidth - styleStrip.clientWidth - styleStrip.scrollLeft;
-  styleStrip.parentElement.classList.toggle('fade-left', styleStrip.scrollLeft > 1);
-  styleStrip.parentElement.classList.toggle('fade-right', remaining > 1);
+  styleStrip.parentElement?.classList.toggle('fade-left', styleStrip.scrollLeft > 1);
+  styleStrip.parentElement?.classList.toggle('fade-right', remaining > 1);
 }
 styleStrip.addEventListener('scroll', updateStyleEdges, { passive: true });
 new ResizeObserver(updateStyleEdges).observe(styleStrip);

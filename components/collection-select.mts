@@ -1,14 +1,20 @@
+interface CollectionSelectProps {
+  options: string[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
 import { createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Select } from '@base-ui/react/select';
 
-function icon(name) {
+function icon(name: string) {
   return h('svg', { className: 'hi', fill: 'none', 'aria-hidden': true },
     h('use', { href: '#hi-' + name }));
 }
 
-export function CollectionSelect({ options, value, onChange }) {
-  return h(Select.Root, { items: options, value, onValueChange: onChange },
+export function CollectionSelect({ options, value, onChange }: CollectionSelectProps) {
+  return h(Select.Root<string, false>, { items: options.map(option => ({ label: option, value: option })), value, onValueChange: next => { if (next !== null) onChange(next); } },
     h(Select.Trigger, { className: 'collection-trigger', 'aria-label': 'Collection: ' + value },
       h(Select.Value), h(Select.Icon, { 'aria-hidden': true }, icon('down'))),
     h(Select.Portal, null,
@@ -19,7 +25,7 @@ export function CollectionSelect({ options, value, onChange }) {
               h(Select.ItemText, null, option), h(Select.ItemIndicator, null, icon('check')))))))));
 }
 
-export function mount(element, options, onChange) {
+export function mount(element: HTMLElement, options: string[], onChange: (value: string) => void) {
   const root = createRoot(element);
-  return value => root.render(h(CollectionSelect, { options, value, onChange }));
+  return (value: string) => root.render(h(CollectionSelect, { options, value, onChange }));
 }
