@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "strict": true,
+    "outDir": ".build",
+    "rootDir": ".",
+    "noEmitOnError": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "atlas.ts",
+    "catalog.ts",
+    "scripts/*.ts"
+  ]
+}

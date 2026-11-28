@@ -1,5 +1,6 @@
-import { renderClayFlag } from './clay-flag.mjs';
-import { analyzeShape, outlineSVG, renderStyle } from './shape-materials.mjs';
+import type { Icon, Style } from '../catalog.js';
+import { renderClayFlag } from './clay-flag.js';
+import { analyzeShape, outlineSVG, renderStyle } from './shape-materials.js';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
@@ -7,13 +8,13 @@ import { Resvg } from '@resvg/resvg-js';
 
 const size = 256;
 const stride = size * 4;
-const flagLicense = await readFile(new URL('../node_modules/flag-icons/LICENSE', import.meta.url), 'utf8');
-const emojiData = JSON.parse(await readFile(new URL('../node_modules/openmoji/data/openmoji.json', import.meta.url)));
+const flagLicense = await readFile(new URL('../../node_modules/flag-icons/LICENSE', import.meta.url), 'utf8');
+const emojiData: { hexcode: string; openmoji_author: string }[] = JSON.parse(await readFile(new URL('../../node_modules/openmoji/data/openmoji.json', import.meta.url), 'utf8'));
 const authors = new Map(emojiData.map(icon => [icon.hexcode, icon.openmoji_author]));
-const xml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const styleslug = name => name.toLowerCase().replaceAll(' ', '-');
+const xml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const styleslug = (name: Style) => name.toLowerCase().replaceAll(' ', '-');
 
-function svgFrame(source, flag, credit, padded = false) {
+function svgFrame(source: string, flag: boolean, credit: string, padded = false) {
   const square = /id="flag-icons-(ch|va)"/.test(source);
   const frame = square ? 'x="45" y="45" width="166" height="166"' : flag ? 'x="18" y="45" width="220" height="166"' : padded ? 'x="12" y="12" width="232" height="232" overflow="visible"' : 'x="0" y="0" width="256" height="256"';
   const nested = source.replace(/^[\s\S]*?<svg\b/, '<svg ' + frame);
@@ -21,7 +22,7 @@ function svgFrame(source, flag, credit, padded = false) {
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>' + xml(credit) + '</metadata>' + nested + border + '</svg>';
 }
 
-function chunk(type, bytes) {
+function chunk(type: string, bytes: Uint8Array) {
   const data = Buffer.concat([Buffer.from(type), bytes]);
   const block = Buffer.allocUnsafe(data.length + 8);
   block.writeUInt32BE(bytes.length, 0);
@@ -29,7 +30,7 @@ function chunk(type, bytes) {
   block.writeUInt32BE(crc32(data), data.length + 4);
   return block;
 }
-function encode(pixels, credit) {
+function encode(pixels: Uint8Array, credit: string) {
   const scan = Buffer.allocUnsafe((stride+1)*size);
   for (let y=0; y<size; y++) {
     const offset=y*stride, start=y*(stride+1);
@@ -44,7 +45,7 @@ function encode(pixels, credit) {
 }
 
 // resvg exposes premultiplied color channels. PNG stores straight alpha.
-function straightPixels(svg) {
+function straightPixels(svg: string) {
   const rgba = new Resvg(svg).render().pixels;
   for (let i=0; i<rgba.length; i+=4) {
     const alpha=rgba[i+3];
@@ -54,7 +55,7 @@ function straightPixels(svg) {
   return rgba;
 }
 
-function touchesMargin(pixels) {
+function touchesMargin(pixels: Uint8Array) {
   const margin = 5;
   for (let row = 0; row < margin; row++) {
     for (let col = 0; col < size; col++) {
@@ -66,7 +67,8 @@ function touchesMargin(pixels) {
   return false;
 }
 
-async function flagArtwork(root, icon) {
+async function flagArtwork(root: string, icon: Icon) {
+  if (!icon.art) throw new Error('Missing artwork source for ' + icon.id);
   const [kind,key]=icon.art.split(':');
   let source, credit;
   if(kind==='emoji'){
@@ -95,7 +97,7 @@ async function flagArtwork(root, icon) {
   return { rgba: renderClayFlag(raw), credit };
 }
 
-export async function renderArt(root, output, icon, styles) {
+export async function renderArt(root: string, output: string, icon: Icon, styles: readonly Style[]) {
   const folder=join(output,'assets',icon.id);
   await mkdir(folder,{recursive:true});
   const files=new Set(await readdir(join(root,'assets',icon.id)).catch(error=>{
@@ -127,4 +129,3 @@ export async function renderArt(root, output, icon, styles) {
     await writeFile(path+'.png',encode(pixels,credit));
   }
 }
-

@@ -1,11 +1,14 @@
+import type { Style } from '../catalog.js';
+type Shape = ReturnType<typeof analyzeShape>;
+
 // Build the color regions, relief and editable contours from the approved Clay pose.
 const size = 256;
 const area = size * size;
-const clamp = (v, low=0, high=1) => Math.min(high, Math.max(low, v));
-const mix = (a,b,t) => a + (b-a)*t;
-const luma = (r,g,b) => .27*r+.56*g+.17*b;
+const clamp = (v: number, low=0, high=1) => Math.min(high, Math.max(low, v));
+const mix = (a: number,b: number,t: number) => a + (b-a)*t;
+const luma = (r: number,g: number,b: number) => .27*r+.56*g+.17*b;
 
-function pigment(r,g,b) {
+function pigment(r: number,g: number,b: number) {
   const high=Math.max(r,g,b), low=Math.min(r,g,b), chroma=high-low;
   if(high<47) return 0;
   if(chroma<Math.max(15,high*.13)) return high<100?1:high<178?2:3;
@@ -15,7 +18,7 @@ function pigment(r,g,b) {
 
 // Smooth the modeled surface before computing optical normals. This keeps fine pigment
 // boundaries available to the ink and thread passes without etching every one into glass.
-function blur(field, radius){
+function blur(field: Float32Array, radius: number){
   const tmp=new Float32Array(area),out=new Float32Array(area),span=2*radius+1;
   for(let y=0;y<size;y++){
     let sum=0;
@@ -36,7 +39,7 @@ function blur(field, radius){
   return out;
 }
 
-export function analyzeShape(rgba) {
+export function analyzeShape(rgba: Uint8Array) {
   const labels=new Uint8Array(area).fill(255), light=new Float32Array(area);
   for(let p=0;p<area;p++){
     const i=p*4;
@@ -96,28 +99,28 @@ export function analyzeShape(rgba) {
   return {rgba,labels,light,distance,palette,ridges,relief,height};
 }
 
-function simplify(line, tolerance=.8){
+function simplify(line: number[][], tolerance=.8): number[][] {
   if(line.length<3)return line;
-  const [x,y]=line[0], [u,v]=line.at(-1),dx=u-x,dy=v-y;
+  const [x,y]=line[0], [u,v]=line[line.length-1],dx=u-x,dy=v-y;
   let best=tolerance*tolerance,split=0;
   for(let i=1;i<line.length-1;i++){
     const [a,b]=line[i],t=clamp(((a-x)*dx+(b-y)*dy)/(dx*dx+dy*dy||1));
     const error=(a-x-t*dx)**2+(b-y-t*dy)**2;
     if(error>best){best=error;split=i}
   }
-  return split?simplify(line.slice(0,split+1),tolerance).slice(0,-1).concat(simplify(line.slice(split),tolerance)): [line[0],line.at(-1)];
+  return split?simplify(line.slice(0,split+1),tolerance).slice(0,-1).concat(simplify(line.slice(split),tolerance)): [line[0],line[line.length-1]];
 }
 
 // Trace shared borders once. A path ends at a junction so separately colored parts stay editable.
-function paths(edges){
-  const result=[];
-  function trace(start,next){
+function paths(edges: Map<number, Set<number>>){
+  const result: string[]=[];
+  function trace(start: number,next: number){
     const points=[start];let a=start,b=next;
     while(true){
-      edges.get(a).delete(b);edges.get(b).delete(a);points.push(b);
-      const links=edges.get(b);
+      edges.get(a)!.delete(b);edges.get(b)!.delete(a);points.push(b);
+      const links=edges.get(b)!;
       if(links.size!==1 || b===start)break;
-      a=b;b=links.values().next().value;
+      a=b;b=links.values().next().value!;
     }
     if(points.length<5)return;
     const coords=simplify(points.map(n=>[n%257,Math.floor(n/257)]));
@@ -125,25 +128,25 @@ function paths(edges){
     if(coords.length<2)return;
     result.push('<path d="M'+coords.map(p=>p.join(' ')).join(' L')+(closed?' Z':'')+'"/>');
   }
-  for(const [a,links] of edges)if(links.size!==2)while(links.size)trace(a,links.values().next().value);
-  for(const [a,links] of edges)while(links.size)trace(a,links.values().next().value);
+  for(const [a,links] of edges)if(links.size!==2)while(links.size)trace(a,links.values().next().value!);
+  for(const [a,links] of edges)while(links.size)trace(a,links.values().next().value!);
   return result.join('');
 }
 
-export function outlineSVG({labels,ridges},credit) {
-  const outer=new Map(),inside=new Map();
-  function edge(a,b,left,right){
+export function outlineSVG({labels,ridges}: Shape,credit: string) {
+  const outer=new Map<number, Set<number>>(),inside=new Map<number, Set<number>>();
+  function edge(a: number,b: number,left: number,right: number){
     if(left===right)return;
     const map=left===255 || right===255?outer:inside;
     if(!map.has(a))map.set(a,new Set());
     if(!map.has(b))map.set(b,new Set());
-    map.get(a).add(b);map.get(b).add(a);
+    map.get(a)!.add(b);map.get(b)!.add(a);
   }
   for(let y=1;y<size;y++)for(let x=1;x<size;x++){
     const p=y*size+x,v=y*257+x;
     edge(v,v+257,labels[p],labels[p-1]);edge(v,v+1,labels[p],labels[p-size]);
   }
-  const creases=new Map();
+  const creases=new Map<number, Set<number>>();
   for(let p=size+1;p<area-size-1;p++)if(ridges[p]){
     const v=p+Math.floor(p/size);
     for(const [offset,delta] of [[1,1],[size,257],[size+1,258],[size-1,256]]){
@@ -151,7 +154,7 @@ export function outlineSVG({labels,ridges},credit) {
       if(offset>size-2 && offset!==size && (ridges[p+size] || ridges[p+(offset-size)]))continue;
       if(!creases.has(v))creases.set(v,new Set());
       if(!creases.has(v+delta))creases.set(v+delta,new Set());
-      creases.get(v).add(v+delta);creases.get(v+delta).add(v);
+      creases.get(v)!.add(v+delta);creases.get(v+delta)!.add(v);
     }
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><metadata>'+credit+'</metadata><g fill="none" stroke="#202124" stroke-linejoin="round" stroke-linecap="round"><g stroke-width="2.5">'+paths(outer)+'</g><g stroke-width="1.25">'+paths(inside)+paths(creases)+'</g></g></svg>';
@@ -159,7 +162,7 @@ export function outlineSVG({labels,ridges},credit) {
 
 const pixelPalette=[[48,28,67],[88,45,107],[131,73,149],[182,114,177],[75,155,149],[120,207,173],[176,237,199],[236,238,199]];
 
-export function renderStyle(shape,style,flag=false){
+export function renderStyle(shape: Shape,style: Style,flag=false){
   const {rgba,labels,light,distance,palette}=shape, out=Buffer.alloc(rgba.length);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const dst=(y*size+x)*4;
@@ -167,7 +170,7 @@ export function renderStyle(shape,style,flag=false){
     const i=p*4,id=labels[p];
     if(id===255)continue;
     let alpha=rgba[i+3],r=rgba[i],g=rgba[i+1],b=rgba[i+2];
-    const d=distance[p],v=light[p],c=palette[id],avg=luma(...c)/255;
+    const d=distance[p],v=light[p],c=palette[id],avg=luma(c[0],c[1],c[2])/255;
     const grain=(((x*1103515245 ^ y*12345 ^ x*y*71)>>>4)%101)/100-.5;
     const base=[r,g,b],bright=Math.max(r,g,b),dark=Math.min(r,g,b);
     const pale=clamp((dark/255-.42)*2.7)*clamp((bright/255-.59)*4);
@@ -180,7 +183,7 @@ export function renderStyle(shape,style,flag=false){
         const h=shape.height;
         const normalX=clamp((h[p-1]-h[p+1])*.38,-1,1),normalY=clamp((h[p-size]-h[p+size])*.38,-1,1);
         const edge=Math.sqrt(Math.min(1,normalX*normalX+normalY*normalY));
-        const strip=(t,w)=>Math.exp(-(t*t)/(w*w));
+        const strip=(t: number,w: number)=>Math.exp(-(t*t)/(w*w));
         const reflectedX=normalX*.78+normalY*.18+x/size*.40;
         const reflectedY=normalY*.84-normalX*.24+y/size*.30;
         const softbox=strip(reflectedX+.59*reflectedY+.22,.078)+.82*strip(reflectedY-.52,.043);

@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {Resvg} from '@resvg/resvg-js';
 
 const size = 256;
-const master = await readFile(new URL('../art/clay/flag-model.png', import.meta.url));
+const master = await readFile(new URL('../../art/clay/flag-model.png', import.meta.url));
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><image width="256" height="256" href="data:image/png;base64,' + master.toString('base64') + '"/></svg>';
 const model = new Resvg(svg).render().pixels;
 const top = new Int16Array(size).fill(size);
@@ -24,7 +24,7 @@ for(let p=0;p<cloth.length;p++){
   clothLeft=Math.min(clothLeft,x);clothRight=Math.max(clothRight,x);
 }
 
-function sample(texture,x,y) {
+function sample(texture: Uint8Array,x: number,y: number) {
   const x0=Math.floor(x),y0=Math.floor(y);
   const rgb=[0,0,0];let alpha=0;
   for(let dy=0;dy<=1;dy++)for(let dx=0;dx<=1;dx++){
@@ -37,7 +37,7 @@ function sample(texture,x,y) {
   return [...rgb,alpha];
 }
 
-export function renderClayFlag(texture) {
+export function renderClayFlag(texture: Uint8Array) {
   let left=size,right=0,first=size,last=0;
   for(let p=0;p<size*size;p++)if(texture[p*4+3]>64){
     const x=p%size,y=Math.floor(p/size);
