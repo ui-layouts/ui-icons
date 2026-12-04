@@ -81,3 +81,170 @@ main.collection-page::before{display:none}.collection-page h1{font:500 clamp(28p
 .pro-link sup{font:600 11px/1 system-ui}
 .controls{padding-bottom:clamp(14px,2vh,22px)}
 @media(max-width:760px){main:has(.project-links){min-height:460px}}
+
+.gallery-footer {
+  grid-area: 4 / 1;
+  width: min(100% - 20px, max(var(--lane), 295px));
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px max(8px, env(safe-area-inset-bottom));
+  z-index: 1;
+}
+.gallery-footer .project-links { margin: 0; }
+.gallery-views {
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  background: #f1f1ef;
+  border-radius: 14px;
+}
+.gallery-views button {
+  padding: 0 10px;
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.gallery-views button[aria-pressed="true"] {
+  background: #242522;
+  color: white;
+}
+
+.gallery-grid {
+  grid-area: 1 / 1 / 5 / 2;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: min(270px, 45dvh);
+  scrollbar-width: none;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  background: #f8f8f6;
+}
+.gallery-grid:active { cursor: grabbing; }
+.gallery-grid-canvas {
+  display: grid;
+  grid-template-columns: repeat(10, clamp(112px, 10vw, 175px));
+  gap: clamp(12px, 2.4vw, 44px);
+  width: max-content;
+  min-width: 100%;
+  padding: 100px 28px 290px;
+}
+.gallery-grid-canvas button {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 12%;
+  border-radius: 24px;
+  cursor: inherit;
+}
+.gallery-grid-canvas button:hover { background: #eaece850; }
+.gallery-grid-canvas button[aria-pressed="true"] {
+  background: #fff9;
+  box-shadow: inset 0 0 0 1px #22232630;
+}
+.gallery-grid-canvas img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.show-gallery-grid::before { display: none; }
+.show-gallery-grid .selection,
+.show-gallery-grid .controls,
+.show-gallery-grid .gallery-footer {
+  width: min(100% - 20px, max(var(--lane), 295px));
+  justify-self: center;
+  background: #ffffffdf;
+  backdrop-filter: blur(20px);
+}
+.show-gallery-grid .selection {
+  grid-area: 2 / 1;
+  border-radius: 22px 22px 0 0;
+  padding-top: 10px;
+}
+.show-gallery-grid .controls { grid-area: 3 / 1; }
+.show-gallery-grid .style-window { max-width: 100%; }
+.show-gallery-grid .gallery-footer { border-radius: 0 0 22px 22px; }
+.show-gallery-grid .name { width: 100%; }
+
+.icon-style-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gallery-grid-canvas button { position: relative; }
+.gallery-grid-canvas .icon-style-layer {
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+}
+
+.sprite > .icon-style-layer {
+  width: 100%;
+  height: 100%;
+}
+
+.gallery-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.connecting-gallery .controls { z-index: 2; }
+
+.gallery-views button {
+  min-height: 48px;
+  padding-inline: 13px;
+}
+.gallery-footer .project-links a { min-height: 48px; }
+.show-gallery-grid .controls { padding-bottom: 6px; }
+.show-gallery-grid .gallery-footer {
+  width: min(100% - 20px, 790px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+}
+.show-gallery-grid .gallery-footer .style-window {
+  width: 100%;
+  max-width: 470px;
+  min-width: 0;
+  margin: 0 auto;
+}
+.show-gallery-grid .style-window #styles { padding-bottom: 4px; }
+
+@media (max-width: 590px) {
+  .show-gallery-grid .gallery-footer {
+    grid-template-columns: 1fr 1fr;
+    width: min(100% - 20px, max(var(--lane), 295px));
+    row-gap: 4px;
+  }
+  .show-gallery-grid .gallery-footer .style-window {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .show-gallery-grid .project-links { justify-self: start; }
+  .show-gallery-grid .gallery-views { justify-self: end; }
+}
+
+.connecting-gallery .stage {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  width: 100%;
+}
+.connecting-gallery .selection { grid-area: 2 / 1; }
+.connecting-gallery .controls { grid-area: 3 / 1; }
+.connecting-gallery-ready .stage { visibility: hidden; }
+
+body:has(#iconGallery.connecting-gallery) .collection-positioner {
+  opacity: 0;
+  filter: blur(10px);
+  translate: 0 48px;
+  pointer-events: none;
+  transition: opacity 320ms ease, filter 380ms ease, translate 380ms ease;
+}
