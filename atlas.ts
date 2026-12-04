@@ -1,5 +1,7 @@
 import { slug, asset, previewAsset, iconPath, iconMetadata, imageAlt } from './icon-pages';
 import { mountSounds } from './gallery-sounds';
+import { mountGrid } from './gallery-grid';
+import { setIconImage } from './icon-morph';
 import { catalog, categories, styles, type Icon, type Style } from './catalog';
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -62,6 +64,14 @@ export function mountGallery(showGroup: (group: string) => void) {
   let frame = 0, dragged = false;
   let start: { id: number; x: number; pos: number; lastX: number; time: number; speed: number } | null = null;
   const active = () => items[wrap(Math.round(position),items.length)];
+  const gallery = el('iconGallery');
+  const gridElement = el('galleryGrid');
+  let gridView = false;
+  const grid = mountGrid(gridElement, icon => {
+    if (active() !== icon) playCenterTicks(1);
+    position = items.indexOf(icon);
+    details();
+  }, signal);
   function moveCarousel(next: number) {
     const crossings = Math.abs(Math.round(next) - Math.round(position));
     position = next;
@@ -79,10 +89,12 @@ export function mountGallery(showGroup: (group: string) => void) {
     const img=new Image(); img.alt=''; b.append(img,document.createTextNode(s));
     b.onclick = () => {
       if (style === s) return;
+      if (viewFrame) cancelViewTransition();
       style = s;
       void playStyleClick();
-      draw();
-      details();
+      draw(true);
+      if (gridView) grid.changeStyle(style);
+      details(false);
     };
     el('styles').append(b);
     return b;
@@ -101,19 +113,27 @@ export function mountGallery(showGroup: (group: string) => void) {
     const desktopWidth = Math.max(width, 1.9 * height, 1200);
     const visible = width / desktopWidth;
     const upperRise = .686 * height * visible ** 2, lowerRise = .74 * height * visible ** 2;
-    const upper = `M0 ${top - upperRise} Q${width/2} ${top + upperRise} ${width} ${top - upperRise}`;
-    const lower = `M0 ${bottom - lowerRise} Q${width/2} ${bottom + lowerRise} ${width} ${bottom - lowerRise}`;
-    trackFill.setAttribute('d', upper + ` L${width} ${bottom - lowerRise} Q${width/2} ${bottom + lowerRise} 0 ${bottom - lowerRise} Z`);
-    trackEdges.setAttribute('d', upper + ' ' + lower);
     tracks.setAttribute('viewBox', `0 0 ${width} ${height}`);
     laneClip.setAttribute('x', String((width - lane) / 2));
     laneClip.setAttribute('width', String(lane));
     laneClip.setAttribute('height', String(height));
-    return { width, lane, top, bottom, upperRise, lowerRise, depth };
+    return { width, height, lane, top, bottom, upperRise, lowerRise, depth };
   }
 
   let track = measureTrack();
-  function draw(){
+  function drawTrack(flatten = 0) {
+    const { width, top, bottom } = track;
+    const upperRise = track.upperRise * (1 - flatten);
+    const lowerRise = track.lowerRise * (1 - flatten);
+    const upper = `M0 ${top - upperRise} Q${width/2} ${top + upperRise} ${width} ${top - upperRise}`;
+    const lower = `M0 ${bottom - lowerRise} Q${width/2} ${bottom + lowerRise} ${width} ${bottom - lowerRise}`;
+    trackFill.setAttribute('d', upper + ` L${width} ${bottom - lowerRise} Q${width/2} ${bottom + lowerRise} 0 ${bottom - lowerRise} Z`);
+    trackEdges.setAttribute('d', upper + ' ' + lower);
+  }
+
+  let landingBounds: Map<Icon, DOMRect> | undefined;
+  function draw(morph = false, flatten = 0, align = 0){
+    if (gridView && !landingBounds) return;
     const { width, lane, top, bottom, upperRise, lowerRise, depth } = track;
     const halfLane = lane / 2, gap = Math.max(5, width * .008);
     const baseSize = Math.min(lane - 2 * gap, depth * .98);
@@ -126,22 +146,30 @@ export function mountGallery(showGroup: (group: string) => void) {
       const first=halfLane+gap+baseSize/(2*1.48);
       const x=Math.sign(delta)*first*(-Math.expm1(-.43*distance))/(-Math.expm1(-.43));
       const offsetRatio = 2 * x / width;
-      const upper = top - upperRise * offsetRatio ** 2;
-      const lower = bottom - lowerRise * offsetRatio ** 2;
+      const upper = top - upperRise * offsetRatio ** 2 * (1 - flatten);
+      const lower = bottom - lowerRise * offsetRatio ** 2 * (1 - flatten);
       const slope = -2 * (upperRise + lowerRise) * offsetRatio / width;
-      const thickness = (lower - upper) / Math.hypot(1, slope);
+      const thickness = (bottom - top - (lowerRise - upperRise) * offsetRatio ** 2) / Math.hypot(1, slope);
       const size=Math.min(baseSize/(1+.48*distance),thickness*.96);
       b.hidden=offset < -Math.floor((items.length-1)/2) || offset > Math.floor(items.length/2);
-      b.style.left=(width/2+x)+'px'; b.style.top=((upper+lower)/2)+'px';
-      b.style.setProperty('--size',size+'px'); b.dataset.offset=String(offset);
+      const landing = landingBounds?.get(item);
+      const centerY = (upper + lower) / 2;
+      const targetX = landing ? landing.x + landing.width / 2 : width / 2 + x;
+      const targetY = landing ? landing.y + landing.height / 2 : centerY;
+      b.style.left = (width / 2 + x) * (1 - align) + targetX * align + 'px';
+      b.style.top = centerY * (1 - align) + targetY * align + 'px';
+      b.style.setProperty('--size', size * (1 - align) + (landing?.width ?? size) * align + 'px');
+      b.dataset.offset = String(offset);
       b.setAttribute('aria-label',item.name);
       const img=b.querySelector('img')!, url=previewAsset(item,style);
-      img.alt = offset === 0 ? imageAlt(item, style) : ''; if(!b.hidden && img.getAttribute('src')!==url)img.src=url;
+      img.alt = offset === 0 ? imageAlt(item, style) : '';
+      if (!b.hidden) setIconImage(img, url, morph, Math.abs(offset) * 28);
     });
 
   }
-  function details(){
+  function details(reveal = true){
     const item=active(), filename=item.id+'-'+slug(style)+'.png';
+    if (gridView) grid.mark(item, reveal);
     if (initialized || initialIndex >= 0) {
       const path = iconPath(item, style);
       if (location.pathname + location.search !== path) history.replaceState(history.state, '', path);
@@ -182,13 +210,21 @@ export function mountGallery(showGroup: (group: string) => void) {
     }
     tick(t0);
   }
-  function slide(by: number){if(items.length<2)return;settle(Math.round(position)+by)}
+  function slide(by: number){
+    if (items.length < 2 || viewFrame) return;
+    if (gridView) {
+      moveCarousel(Math.round(position) + by);
+      details();
+    } else settle(Math.round(position) + by);
+  }
   function chooseGroup(index: number, sound = true){
+    if (viewFrame) cancelViewTransition();
     const previous = active();
     clearTimeout(wheelTimer);cancelAnimationFrame(frame);groupIndex=wrap(index,groups.length);showGroup(groups[groupIndex]);
     items=groupIndex?all.filter(i=>i.categories.includes(groups[groupIndex])):mixed;
     if (['Flags', 'Countries'].includes(groups[groupIndex])) items.sort((a,b)=>a.name.localeCompare(b.name,'en'));
     position=0;
+    if (gridView) grid.render(items, style);
     if (sound && active() !== previous) playCenterTicks(1);
     draw();details();
   }
@@ -196,9 +232,173 @@ export function mountGallery(showGroup: (group: string) => void) {
   el('nextGroup').onclick=()=>chooseGroup(groupIndex+1);
   el('prev').onclick=()=>slide(-1);el('next').onclick=()=>slide(1);
   const stage=el('stage');
+  const styleWindow = el('styles').parentElement!;
+  const controls = styleWindow.parentElement!;
+  const viewButtons = el('gridView').parentElement!;
+  const footer = viewButtons.parentElement!;
+  function setView(showGrid: boolean, prepared = false) {
+    if (gridView === showGrid) return;
+    clearTimeout(wheelTimer);
+    cancelAnimationFrame(frame);
+    position = Math.round(position);
+    gridView = showGrid;
+    gallery.classList.toggle('show-gallery-grid', showGrid);
+    stage.hidden = showGrid;
+    gridElement.hidden = !showGrid;
+    el('curveView').setAttribute('aria-pressed', String(!showGrid));
+    el('gridView').setAttribute('aria-pressed', String(showGrid));
+    if (showGrid) {
+      footer.insertBefore(styleWindow, viewButtons);
+      if (!prepared) grid.render(items, style);
+    } else {
+      controls.append(styleWindow);
+      track = measureTrack();
+      drawTrack();
+      draw();
+    }
+    details(!prepared);
+  }
+  const transitionControls = Array.from(gallery.querySelectorAll<HTMLElement>(
+    ':scope > header, :scope > .selection, :scope > .controls, :scope > .gallery-footer',
+  ));
+  let controlAnimations: Animation[] = [];
+  function hideViewControls() {
+    controlAnimations.forEach(animation => animation.cancel());
+    controlAnimations = transitionControls.map(control => control.animate([
+      { opacity: 1, filter: 'blur(0px)', translate: '0 0' },
+      { opacity: 0, filter: 'blur(10px)', translate: control.tagName === 'HEADER' ? '0 -36px' : '0 48px' },
+    ], { duration: 380, easing: 'cubic-bezier(.22, .7, .26, 1)', fill: 'both' }));
+  }
+  function showViewControls() {
+    const returning = controlAnimations;
+    returning.forEach(animation => animation.reverse());
+    void Promise.allSettled(returning.map(animation => animation.finished)).then(() => {
+      if (controlAnimations !== returning) return;
+      returning.forEach(animation => animation.cancel());
+      controlAnimations = [];
+    });
+  }
+  let restoreViewFocus = false;
+  let viewFrame = 0;
+  let reveal: ReturnType<typeof grid.prepareReveal> | undefined;
+  function cancelViewTransition() {
+    cancelAnimationFrame(viewFrame);
+    viewFrame = 0;
+    tracks.style.opacity = '';
+    stage.style.opacity = '';
+    stage.inert = false;
+    stage.style.height = '';
+    gridElement.inert = false;
+    gridElement.hidden = !gridView;
+    gallery.classList.remove('connecting-gallery', 'connecting-gallery-ready');
+    showViewControls();
+    transitionControls.forEach(control => { control.inert = false; });
+    if (restoreViewFocus) {
+      el(gridView ? 'gridView' : 'curveView').focus({ preventScroll: true });
+      restoreViewFocus = false;
+    }
+    reveal?.clear();
+    reveal = undefined;
+    landingBounds = undefined;
+    stage.hidden = gridView;
+    if (!gridView) track = measureTrack();
+    drawTrack();
+    draw();
+  }
+
+  function animateToView(showGrid: boolean) {
+    if (gridView === showGrid || viewFrame) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setView(showGrid);
+      return;
+    }
+    clearTimeout(wheelTimer);
+    cancelAnimationFrame(frame);
+    start = null;
+    position = Math.round(position);
+
+    // Measure the Curve layout before pinning it above the Drag canvas.
+    if (!showGrid) {
+      gridElement.hidden = true;
+      stage.hidden = false;
+      gallery.classList.remove('show-gallery-grid');
+      controls.append(styleWindow);
+      track = measureTrack();
+      gallery.classList.add('show-gallery-grid');
+      footer.insertBefore(styleWindow, viewButtons);
+    }
+    stage.inert = true;
+    const ease = (time: number) => {
+      const t = Math.min(1, Math.max(0, time));
+      return t * t * (3 - 2 * t);
+    };
+    const left = Math.min(4, Math.floor((items.length - 1) / 2));
+    const right = Math.min(4, Math.floor(items.length / 2));
+    const row = Array.from({ length: left + right + 1 }, (_, index) =>
+      items[wrap(position + index - left, items.length)]);
+    const centerY = Math.round(track.height * .65);
+    stage.style.height = track.height + 'px';
+    restoreViewFocus = document.activeElement === el(showGrid ? 'gridView' : 'curveView');
+    downloads.open = false;
+    if (!searchBox.hidden) closeSearch(false);
+    gallery.classList.add('connecting-gallery');
+    transitionControls.forEach(control => { control.inert = true; });
+    hideViewControls();
+    gridElement.hidden = false;
+    gridElement.inert = true;
+    grid.render(items, style, row);
+    grid.alignRow(active(), centerY);
+    if (!showGrid) grid.mark(active(), false);
+    const stageBounds = stage.getBoundingClientRect();
+    const actualCenter = grid.imageBounds(active());
+    const originY = actualCenter ? actualCenter.top + actualCenter.height / 2 - stageBounds.top : centerY;
+    landingBounds = new Map();
+    for (const icon of row) {
+      const rect = grid.imageBounds(icon);
+      if (rect) landingBounds.set(icon, new DOMRect(rect.x - stageBounds.left, rect.y - stageBounds.top, rect.width, rect.height));
+    }
+    reveal = grid.prepareReveal(row, originY, active());
+    const flattenDuration = 740;
+    const resizeStart = flattenDuration + 110;
+    const resizeDuration = 690;
+    const contact = resizeStart + resizeDuration;
+    const rippleDuration = 2650;
+    const duration = contact + rippleDuration;
+    const began = performance.now();
+    function animateView(now: number) {
+      const time = Math.min(duration, now - began);
+      const elapsed = showGrid ? time : duration - time;
+      const onGrid = elapsed >= contact;
+      gallery.classList.toggle('connecting-gallery-ready', onGrid);
+      if (onGrid) {
+        const progress = (elapsed - contact) / rippleDuration;
+        const reach = Math.hypot(gallery.clientWidth / 2, Math.max(originY, gallery.clientHeight - originY) / .76) + 260;
+        reveal?.paint(reach * progress ** 1.18, true, Math.min(1, progress * 12) * (1 - progress ** 4));
+      } else {
+        if (!showGrid) reveal?.paint(-120, false);
+        const flatten = ease(elapsed / flattenDuration);
+        const align = ease((elapsed - resizeStart) / resizeDuration);
+        drawTrack(flatten);
+        tracks.style.opacity = String(1 - ease((elapsed - resizeStart) / resizeDuration));
+        draw(false, flatten, align);
+      }
+      if (time < duration) {
+        viewFrame = requestAnimationFrame(animateView);
+      } else {
+        setView(showGrid, showGrid);
+        cancelViewTransition();
+      }
+    }
+    animateView(began);
+  }
+  el('curveView').onclick = () => animateToView(false);
+  el('gridView').onclick = () => animateToView(true);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && viewFrame) cancelViewTransition();
+  }, { signal });
   stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();slide(e.key==='ArrowRight'?1:-1)}};
   function pixelsPerIcon(){return Math.max(86,stage.clientWidth*(stage.clientWidth<=650?.38:.22))}
-  function queueDraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+  function queueDraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(() => draw())}
   stage.onpointerdown=e=>{
     if(items.length<2||e.button!==0||start)return;
     clearTimeout(wheelTimer);cancelAnimationFrame(frame); dragged=false;
@@ -230,7 +430,7 @@ export function mountGallery(showGroup: (group: string) => void) {
   stage.onpointerup=release;stage.onpointercancel=release;
   let wheelTimer = 0;
   stage.addEventListener('wheel',e=>{
-    if(items.length<2||e.ctrlKey||start)return;
+    if(items.length<2||e.ctrlKey||start||viewFrame)return;
     e.preventDefault();cancelAnimationFrame(frame);clearTimeout(wheelTimer);
     const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
     const unit=e.deltaMode===1?16:e.deltaMode===2?stage.clientWidth:1;
@@ -295,6 +495,7 @@ export function mountGallery(showGroup: (group: string) => void) {
     if (restoreFocus) el('find').focus();
   }
   function pickMatch(item: Icon) {
+    if (viewFrame) cancelViewTransition();
     const previous = active();
     if (!items.includes(item)) chooseGroup(0, false);
     position = items.indexOf(item);
@@ -369,10 +570,14 @@ export function mountGallery(showGroup: (group: string) => void) {
     if (!searchBox.hidden && e.relatedTarget instanceof Node && !searchBox.contains(e.relatedTarget)) closeSearch(false);
   }, {signal});
   const stageObserver = new ResizeObserver(() => {
+    if (gridView) return;
     track = measureTrack();
+    if (viewFrame) return;
+    drawTrack();
     draw();
   });
   stageObserver.observe(stage);
+  drawTrack();
   draw();details();
   initialized = true;
   const initialImage = document.querySelector<HTMLElement>('.initial-icon');
@@ -407,6 +612,13 @@ export function mountGallery(showGroup: (group: string) => void) {
     clearTimeout(wheelTimer);
     clearTimeout(copyReset);
     copyAttempt++;
+    if (viewFrame) cancelViewTransition();
+    controlAnimations.forEach(animation => animation.cancel());
+    controlAnimations = [];
+    setView(false);
+    gridElement.firstElementChild?.replaceChildren();
+    el('curveView').onclick = null;
+    el('gridView').onclick = null;
     sprites.forEach(sprite => sprite.remove());
     swatches.forEach(swatch => swatch.remove());
     if (initialImage) initialImage.hidden = false;
