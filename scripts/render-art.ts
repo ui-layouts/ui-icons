@@ -106,7 +106,7 @@ export async function renderArt(root: string, output: string, icon: Icon, styles
   }));
   const geographic=icon.categories.includes('Flags');
   let banner: Uint8Array | undefined;
-  let rgba,credit='Emoji Atlas. Material study from the original Clay illustration.';
+  let rgba,credit=icon.artCredit ?? 'Emoji Atlas. Material study from the original Clay illustration.';
   if(files.has('clay.png')){
     const png=await readFile(join(root,'assets',icon.id,'clay.png'));
     rgba=straightPixels('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><image width="256" height="256" href="data:image/png;base64,'+png.toString('base64')+'"/></svg>');

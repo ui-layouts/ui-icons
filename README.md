@@ -1,6 +1,6 @@
 # UI Icons
 
-744 subjects across 23 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the selected style as PNG or SVG, copy the PNG, or copy its shadcn CLI search or install command.
+760 subjects across 23 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the selected style as PNG or SVG, copy the PNG, or copy its shadcn CLI search or install command.
 
 ## Run locally
 
@@ -13,6 +13,8 @@ Run `npm run typecheck` to check the gallery, catalog, and registry generator wi
 The Next.js App Router prerenders icon, category, and style routes at build time with `generateStaticParams`. The interactive gallery and Base UI picker run in the browser. Deploy with the Next.js preset on Vercel or serve the production build with `npm start`. The registry generator writes PNGs to `public/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build uses the illustrated style sets and renders additional variants from each subject’s Clay composition. The object and style index is in `catalog.ts`.
 
 The original collection’s clay icons come from its illustrated sheets. Liquid glass, risograph, cut paper, and blueprint use the camera studies as visual references. Anime uses hand-painted colors and cel shading.
+
+The Clay utility additions use original artwork informed by the [Lucide catalog](https://lucide.dev/icons/). The Brands collection uses standalone mark geometry from [SVGL](https://svgl.app/) and the [OpenAI brand kit](https://openai.com/brand/). Each mark is rendered directly on transparency in all nine styles. Brand marks belong to their respective owners.
 
 ![Camera, headphones, pencil and fountain pen in risograph, cut paper, liquid glass, blueprint and anime](preview/styles.jpg)
 

@@ -4,6 +4,7 @@ export interface Icon {
   collection: string;
   categories: string[];
   art?: string;
+  artCredit?: string;
   region?: string;
   alpha3?: string;
   countryNames?: string[];
@@ -294,6 +295,14 @@ export const catalog: Icon[] = [
   {"id":"film-projector","name":"Film projector","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4FD"},
   {"id":"television","name":"Television","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4FA"},
   {"id":"video-camera","name":"Video camera","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4F9"},
+  {"id":"github","name":"GitHub","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"GitHub mark from https://brand.github.com/foundations/logo, adapted from the SVG at https://svgl.app/."},
+  {"id":"linear","name":"Linear","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Linear mark from https://linear.app/brand, adapted from the SVG at https://svgl.app/."},
+  {"id":"chatgpt","name":"ChatGPT","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"OpenAI Blossom from https://openai.com/brand/, adapted as a material study."},
+  {"id":"claude","name":"Claude","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Claude Spark adapted from the SVG at https://svgl.app/."},
+  {"id":"figma","name":"Figma","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Figma mark adapted from the SVG at https://svgl.app/."},
+  {"id":"slack","name":"Slack","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Slack mark adapted from the SVG at https://svgl.app/."},
+  {"id":"discord","name":"Discord","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Discord mark adapted from the SVG at https://svgl.app/."},
+  {"id":"youtube","name":"YouTube","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"YouTube mark adapted from the SVG at https://svgl.app/."},
   {"id":"videocassette","name":"Videocassette","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4FC"},
   {"id":"film-frames","name":"Film frames","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F39E"},
   {"id":"radio","name":"Radio","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4FB"},
@@ -317,6 +326,14 @@ export const catalog: Icon[] = [
   {"id":"save","name":"Save","collection":"Interface & Symbols","categories":["Interface & Symbols"],"art":"emoji:E25C"},
   {"id":"edit","name":"Edit","collection":"Interface & Symbols","categories":["Interface & Symbols"],"art":"emoji:E25D"},
   {"id":"home-button","name":"Home button","collection":"Interface & Symbols","categories":["Interface & Symbols"],"art":"emoji:E25E"},
+  {"id":"folder","name":"Folder","collection":"Interface & Symbols","categories":["Interface & Symbols","Work & Industry"],"art":"clay"},
+  {"id":"calendar","name":"Calendar","collection":"Interface & Symbols","categories":["Interface & Symbols","Everyday Life"],"art":"clay"},
+  {"id":"mail","name":"Mail","collection":"Interface & Symbols","categories":["Interface & Symbols","Everyday Life"],"art":"clay"},
+  {"id":"lock","name":"Lock","collection":"Interface & Symbols","categories":["Interface & Symbols"],"art":"clay"},
+  {"id":"map-pin","name":"Map pin","collection":"Interface & Symbols","categories":["Interface & Symbols","Places & Structures"],"art":"clay"},
+  {"id":"file-text","name":"File text","collection":"Interface & Symbols","categories":["Interface & Symbols","Work & Industry"],"art":"clay"},
+  {"id":"database","name":"Database","collection":"Interface & Symbols","categories":["Interface & Symbols","Technology & Media"],"art":"clay"},
+  {"id":"trash","name":"Trash","collection":"Interface & Symbols","categories":["Interface & Symbols","Everyday Life"],"art":"clay"},
   {"id":"add-button","name":"Add button","collection":"Interface & Symbols","categories":["Interface & Symbols"],"art":"emoji:E25F"},
   {"id":"archive","name":"Archive","collection":"Interface & Symbols","categories":["Interface & Symbols"],"art":"emoji:E260"},
   {"id":"delete","name":"Delete","collection":"Interface & Symbols","categories":["Interface & Symbols"],"art":"emoji:E262"},
