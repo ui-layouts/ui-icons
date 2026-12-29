@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { catalog, categories, styles } from "../catalog";
-import { asset } from "../icon-pages";
 
 export const origin = new URL(
   process.env.SITE_URL || "https://icons.ui-layouts.com",
@@ -9,7 +8,7 @@ export const home = {
   title: "UI Icons | 3D Icon Library",
   description: `Browse ${catalog.length} UI icons in ${categories.length} categories and ${styles.length} visual styles.`,
   url: origin + "/",
-  image: origin + asset(catalog[0], styles[0]),
+  image: origin + "/og-image.jpg",
 };
 export function metadata({
   title,
@@ -17,11 +16,30 @@ export function metadata({
   url,
   image,
 }: typeof home): Metadata {
+  const isHome = image === home.image;
+  const imageAlt = "UI Icons is open source. A black GitHub mark sits above the announcement, surrounded by colorful icons.";
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { siteName: "UI Icons", title, description, url, images: [image] },
+    openGraph: {
+      type: "website",
+      siteName: "UI Icons",
+      title,
+      description,
+      url,
+      images: [
+        isHome
+          ? { url: image, width: 1200, height: 630, alt: imageAlt, type: "image/jpeg" }
+          : { url: image },
+      ],
+    },
+    twitter: {
+      card: isHome ? "summary_large_image" : "summary",
+      title,
+      description,
+      images: [isHome ? { url: image, alt: imageAlt } : { url: image }],
+    },
   };
 }
 export function JsonLd({ data }: { data: object }) {
