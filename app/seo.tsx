@@ -17,7 +17,7 @@ export function metadata({
   image,
 }: typeof home): Metadata {
   const isHome = image === home.image;
-  const imageAlt = "UI Icons — one library, nine visual styles";
+  const imageAlt = "UI Icons is open source. The GitHub mark is surrounded by a grid of icons in nine styles.";
   return {
     title,
     description,
