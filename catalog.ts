@@ -618,7 +618,6 @@ export const catalog: Icon[] = [
   {"id":"flag-iq","name":"Iraq flag","collection":"Flags","categories":["Flags","Countries"],"art":"flag:iq","region":"IQ","alpha3":"IRQ","countryNames":["Iraq","Republic of Iraq"]},
   {"id":"flag-ie","name":"Ireland flag","collection":"Flags","categories":["Flags","Countries"],"art":"flag:ie","region":"IE","alpha3":"IRL","countryNames":["Ireland"]},
   {"id":"flag-im","name":"Isle of Man flag","collection":"Flags","categories":["Flags","Countries"],"art":"flag:im","region":"IM","alpha3":"IMN","countryNames":["Isle of Man"]},
-  {"id":"flag-il","name":"Israel flag","collection":"Flags","categories":["Flags","Countries"],"art":"flag:il","region":"IL","alpha3":"ISR","countryNames":["Israel","State of Israel"]},
   {"id":"flag-it","name":"Italy flag","collection":"Flags","categories":["Flags","Countries"],"art":"flag:it","region":"IT","alpha3":"ITA","countryNames":["Italy","Italian Republic"]},
   {"id":"flag-jm","name":"Jamaica flag","collection":"Flags","categories":["Flags","Countries"],"art":"flag:jm","region":"JM","alpha3":"JAM","countryNames":["Jamaica"]},
   {"id":"flag-jp","name":"Japan flag","collection":"Flags","categories":["Flags","Countries"],"art":"flag:jp","region":"JP","alpha3":"JPN","countryNames":["Japan"]},
