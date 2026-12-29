@@ -1,6 +1,6 @@
 # UI Icons
 
-744 subjects across 23 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the selected style as PNG or SVG, copy the PNG, or copy its shadcn CLI search or install command.
+770 subjects across 24 categories, each available in nine styles as a separate transparent 256 × 256 PNG. Drag or scroll the curved carousel to select an icon. Choose a collection and style, then download the selected style as PNG or SVG, copy the PNG, or copy its shadcn CLI search or install command.
 
 ## Run locally
 
@@ -13,6 +13,8 @@ Run `npm run typecheck` to check the gallery, catalog, and registry generator wi
 The Next.js App Router prerenders icon, category, and style routes at build time with `generateStaticParams`. The interactive gallery and Base UI picker run in the browser. Deploy with the Next.js preset on Vercel or serve the production build with `npm start`. The registry generator writes PNGs to `public/assets/<object>/<style>.png`. The original artwork lives in `assets/`. The build uses the illustrated style sets and renders additional variants from each subject’s Clay composition. The object and style index is in `catalog.ts`.
 
 The original collection’s clay icons come from its illustrated sheets. Liquid glass, risograph, cut paper, and blueprint use the camera studies as visual references. Anime uses hand-painted colors and cel shading.
+
+The Clay utility additions use original artwork informed by the [Lucide catalog](https://lucide.dev/icons/). The Brands category groups standalone mark artwork such as ChatGPT, Claude, Facebook, Twitter, and X. The search accepts alternate names such as “Chat GPT” and “Anthropic”. Brand artwork uses standalone mark geometry from [SVGL](https://svgl.app/) and the [OpenAI brand kit](https://openai.com/brand/). Each mark is rendered directly on transparency in all nine styles. Brand marks belong to their respective owners.
 
 ![Camera, headphones, pencil and fountain pen in risograph, cut paper, liquid glass, blueprint and anime](preview/styles.jpg)
 
@@ -29,7 +31,7 @@ Use `/icons/camera-clay.svg` as an image source. The SVG embeds the original tra
 
 ### Expanded collections
 
-Flags include all 249 ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The shovel, play button, fireworks, scarf, paintbrush and toothbrush have separately illustrated Clay, Blueprint and Embroidery variants. Every non-flag subject has its own illustrated Clay PNG. Geographic flags use a sculpted clay flag miniature with each region’s design mapped onto the banner. Each generated style uses the same Clay silhouette, including the flagpole and base. The build renders the material, lighting, color separations, pixel grid, or stitches for the selected style before publishing the static assets.
+Flags include ISO 3166-1 countries and territories, plus additional geographic and organization flags. Countries includes geographic entries. Search accepts country names, two-letter codes and common aliases. Flags use flag-icons (MIT) and OpenMoji for additional emoji regions. OpenMoji illustrations are licensed under CC BY-SA 4.0. Generated downloads embed the artist credit, source and applicable license. The shovel, play button, fireworks, scarf, paintbrush and toothbrush have separately illustrated Clay, Blueprint and Embroidery variants. Claude has dedicated Clay and Anime artwork. Every non-flag subject has its own illustrated Clay PNG. Geographic flags use a sculpted clay flag miniature with each region’s design mapped onto the banner. Each generated style uses the same Clay silhouette, including the flagpole and base. The build renders the material, lighting, color separations, pixel grid, or stitches for the selected style before publishing the static assets.
 
 ### Black outline
 
