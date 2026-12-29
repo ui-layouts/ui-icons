@@ -5,12 +5,13 @@ export interface Icon {
   categories: string[];
   art?: string;
   artCredit?: string;
+  searchAliases?: string[];
   region?: string;
   alpha3?: string;
   countryNames?: string[];
 }
 
-export const categories = ["Everyday Life", "Events", "Animals", "Sports", "Countries", "Hobbies", "Nature & Outdoors", "Nature & Plants", "Places & Structures", "Technology & Media", "Vehicles & Transport", "Entertainment & Leisure", "Food & Drink", "Work & Industry", "Space & Science", "Interface & Symbols", "Health & Wellness", "Fashion & Style", "History & Culture", "Fantasy & Imagination", "Flags", "People & Body", "Objects"];
+export const categories = ["Everyday Life", "Events", "Animals", "Sports", "Countries", "Hobbies", "Nature & Outdoors", "Nature & Plants", "Places & Structures", "Technology & Media", "Brands", "Vehicles & Transport", "Entertainment & Leisure", "Food & Drink", "Work & Industry", "Space & Science", "Interface & Symbols", "Health & Wellness", "Fashion & Style", "History & Culture", "Fantasy & Imagination", "Flags", "People & Body", "Objects"];
 export const catalog: Icon[] = [
   {"id":"camera","name":"Camera","collection":"Creative","categories":["Hobbies","Technology & Media"]},
   {"id":"paint-palette","name":"Paint palette","collection":"Creative","categories":["Hobbies"]},
@@ -295,14 +296,25 @@ export const catalog: Icon[] = [
   {"id":"film-projector","name":"Film projector","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4FD"},
   {"id":"television","name":"Television","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4FA"},
   {"id":"video-camera","name":"Video camera","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4F9"},
-  {"id":"github","name":"GitHub","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"GitHub mark from https://brand.github.com/foundations/logo, adapted from the SVG at https://svgl.app/."},
-  {"id":"linear","name":"Linear","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Linear mark from https://linear.app/brand, adapted from the SVG at https://svgl.app/."},
-  {"id":"chatgpt","name":"ChatGPT","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"OpenAI Blossom from https://openai.com/brand/, adapted as a material study."},
-  {"id":"claude","name":"Claude","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Claude Spark adapted from the SVG at https://svgl.app/."},
-  {"id":"figma","name":"Figma","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Figma mark adapted from the SVG at https://svgl.app/."},
-  {"id":"slack","name":"Slack","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Slack mark adapted from the SVG at https://svgl.app/."},
-  {"id":"discord","name":"Discord","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"Discord mark adapted from the SVG at https://svgl.app/."},
-  {"id":"youtube","name":"YouTube","collection":"Brands","categories":["Technology & Media"],"art":"clay","artCredit":"YouTube mark adapted from the SVG at https://svgl.app/."},
+  {"id":"github","name":"GitHub","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"GitHub mark from https://brand.github.com/foundations/logo, adapted from the SVG at https://svgl.app/."},
+  {"id":"linear","name":"Linear","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"Linear mark from https://linear.app/brand, adapted from the SVG at https://svgl.app/."},
+  {"id":"chatgpt","name":"ChatGPT","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Chat GPT","OpenAI"],"art":"clay","artCredit":"OpenAI Blossom from https://openai.com/brand/, adapted as a material study."},
+  {"id":"claude","name":"Claude","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Claude AI","Anthropic"],"art":"clay","artCredit":"Claude Spark adapted from the SVG at https://svgl.app/."},
+  {"id":"figma","name":"Figma","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"Figma mark adapted from the SVG at https://svgl.app/."},
+  {"id":"slack","name":"Slack","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"Slack mark adapted from the SVG at https://svgl.app/."},
+  {"id":"discord","name":"Discord","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"Discord mark adapted from the SVG at https://svgl.app/."},
+  {"id":"youtube","name":"YouTube","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"YouTube mark adapted from the SVG at https://svgl.app/."},
+  {"id":"facebook","name":"Facebook","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Meta"],"art":"clay","artCredit":"Facebook F mark adapted from the SVG at https://svgl.app/."},
+  {"id":"x","name":"X","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Twitter","X.com"],"art":"clay","artCredit":"X mark from https://about.x.com/en/who-we-are/brand-toolkit, adapted from the SVG at https://svgl.app/."},
+  {"id":"twitter","name":"Twitter bird","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Classic Twitter"],"art":"clay","artCredit":"Classic Twitter bird from https://about.x.com/static/brand-toolkit-twitter.html, adapted from the SVG at https://svgl.app/."},
+  {"id":"instagram","name":"Instagram","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"Instagram camera glyph adapted from the SVG at https://svgl.app/."},
+  {"id":"whatsapp","name":"WhatsApp","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Whats App"],"art":"clay","artCredit":"WhatsApp mark adapted from the SVG at https://svgl.app/."},
+  {"id":"linkedin","name":"LinkedIn","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Linked In"],"art":"clay","artCredit":"LinkedIn mark from https://brand.linkedin.com/downloads, adapted from the SVG at https://svgl.app/."},
+  {"id":"tiktok","name":"TikTok","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Tik Tok"],"art":"clay","artCredit":"TikTok note adapted from the SVG at https://svgl.app/."},
+  {"id":"reddit","name":"Reddit","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Snoo"],"art":"clay","artCredit":"Reddit Snoo mark adapted from the SVG at https://svgl.app/."},
+  {"id":"spotify","name":"Spotify","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"Spotify mark from https://developer.spotify.com/documentation/design, adapted from the SVG at https://svgl.app/."},
+  {"id":"pinterest","name":"Pinterest","collection":"Brands","categories":["Brands","Technology & Media"],"art":"clay","artCredit":"Pinterest mark adapted from the SVG at https://svgl.app/."},
+  {"id":"threads","name":"Threads","collection":"Brands","categories":["Brands","Technology & Media"],"searchAliases":["Instagram Threads"],"art":"clay","artCredit":"Threads mark adapted from the SVG at https://svgl.app/."},
   {"id":"videocassette","name":"Videocassette","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4FC"},
   {"id":"film-frames","name":"Film frames","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F39E"},
   {"id":"radio","name":"Radio","collection":"Technology & Media","categories":["Technology & Media"],"art":"emoji:1F4FB"},
